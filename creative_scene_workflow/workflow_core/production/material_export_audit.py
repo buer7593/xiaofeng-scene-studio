@@ -86,7 +86,7 @@ def audit(data: dict[str, Any], names: set[str] | None = None) -> dict[str, Any]
                 "usedByNodes": sorted(set(usage.get(index, []))),
                 "fields": fields,
                 "missing": missing,
-                "visualRisk": "missing_base_color" in {f"missing_{item}" for item in missing},
+                "visualRisk": "baseColor" in missing,
             }
         )
     missing_base = [row["name"] for row in rows if "baseColor" in row["missing"]]

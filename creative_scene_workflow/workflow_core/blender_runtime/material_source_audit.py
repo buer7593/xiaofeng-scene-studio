@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import bpy
@@ -36,7 +37,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--names", nargs="*", default=[])
     parser.add_argument("--out", required=True, type=Path)
-    args = parser.parse_args()
+    # Blender keeps its own command-line options in ``sys.argv`` and places
+    # script arguments after a literal ``--``.  Parse only the script segment
+    # so ``--background`` and the separator do not hide the required output.
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    args = parser.parse_args(argv)
     result = inspect(set(args.names) or None)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
