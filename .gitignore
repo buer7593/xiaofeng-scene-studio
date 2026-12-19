@@ -1,0 +1,27 @@
+# Generated jobs and local evidence
+creative_scene_workflow/jobs/
+creative_scene_workflow/.tmp/
+creative_scene_workflow/**/__pycache__/
+creative_scene_workflow/**/*.pyc
+
+# Local render and delivery binaries
+creative_scene_workflow/**/*.blend
+creative_scene_workflow/**/*.glb
+creative_scene_workflow/**/*.png
+creative_scene_workflow/**/*.jpg
+creative_scene_workflow/**/*.jpeg
+creative_scene_workflow/**/*.webp
+creative_scene_workflow/**/*.mp4
+creative_scene_workflow/**/*.log
+
+# Local machine settings
+creative_scene_workflow/workflow_core/config/env.json
+creative_scene_workflow/**/env.local.json
+
+# Workspace files
+.agents/
+.codex/
+.playwright-cli/
+# Workspace-only orchestration state
+.tmp/
+AGENTS.md
