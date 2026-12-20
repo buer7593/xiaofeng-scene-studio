@@ -10,4 +10,5 @@
 
 默认执行环境为 Blender 5.3+ 与 Python 3.10+。真实制作使用本机 Blender 5.3.1 无头 CLI，外部服务默认关闭。未做真实渲染或目标宿主回读时，交付说明必须保留相应限制。
 
-单图工具与交互模板、写实制作经验的 MIT 声明随技能保存在 `licenses/`。在技能目录运行 `python -B -m unittest discover -s tests` 可检查离线交付回归。
+本仓库采用 MIT License，完整文本见根目录 LICENSE。单图工具与交互模板、写实制作经验的来源声明随技能保存在 .agents/skills/xiaofeng-scene-studio/licenses/。在技能目录运行 python -B -m unittest discover -s tests 可检查离线交付回归。
+
