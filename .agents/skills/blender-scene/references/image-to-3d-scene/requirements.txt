@@ -1,7 +1,0 @@
-# Python dependencies for image-to-3d-scene audit scripts and repository verification.
-# External runtime tools (installed separately):
-#   - Blender 5.3+ (required for 3D scene execution & Blender-side audits)
-#   - Node.js 18+ (optional, for offline HTML comparison viewer DOM tests)
-#   - FFmpeg (optional, for video stream decode verification)
-Pillow>=10.0.0
-numpy>=1.26.0

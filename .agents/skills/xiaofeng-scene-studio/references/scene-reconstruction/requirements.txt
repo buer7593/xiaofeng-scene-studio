@@ -1,0 +1,7 @@
+# Python dependencies for xiaofeng-scene-studio reconstruction tools.
+# External runtime tools (installed separately):
+#   - Blender 5.3+ (required for 3D scene execution and Blender-side checks)
+#   - Node.js 18+ (optional, for offline HTML comparison viewer DOM tests)
+#   - FFmpeg (optional, for video stream decode verification)
+Pillow>=10.0.0
+numpy>=1.26.0

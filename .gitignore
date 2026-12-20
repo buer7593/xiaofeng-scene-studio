@@ -1,34 +1,31 @@
-# Generated jobs and local evidence
-creative_scene_workflow/jobs/
-creative_scene_workflow/.tmp/
-creative_scene_workflow/**/__pycache__/
-creative_scene_workflow/**/*.pyc
+# Python
+__pycache__/
+*.pyc
 
-# Local render and delivery binaries
-creative_scene_workflow/**/*.blend
-creative_scene_workflow/**/*.glb
-creative_scene_workflow/**/*.png
-creative_scene_workflow/**/*.jpg
-creative_scene_workflow/**/*.jpeg
-creative_scene_workflow/**/*.webp
-creative_scene_workflow/**/*.mp4
-creative_scene_workflow/**/*.log
+# Generated outputs and local working files
+jobs/
+.tmp/
+*.blend
+*.blend1
+*.glb
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.log
 
-# Local machine settings
-creative_scene_workflow/workflow_core/config/env.json
-creative_scene_workflow/**/env.local.json
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
 
-# Workspace files
+# Workspace skill installation
 .agents/*
 !.agents/skills/
 .agents/skills/*
-!.agents/skills/blender-scene/
-!.agents/skills/blender-scene/**
-.agents/skills/blender-scene/**/__pycache__/
-.agents/skills/blender-scene/**/*.pyc
-.agents/skills/blender-scene/**/*.blend
-.codex/
-.playwright-cli/
-# Workspace-only orchestration state
-.tmp/
-AGENTS.md
+!.agents/skills/xiaofeng-scene-studio/
+!.agents/skills/xiaofeng-scene-studio/**
+.agents/skills/xiaofeng-scene-studio/**/__pycache__/
+.agents/skills/xiaofeng-scene-studio/**/*.pyc

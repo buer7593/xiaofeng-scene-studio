@@ -1,26 +1,43 @@
-# Creative Scene Workflow
+# xiaofeng-scene-studio
 
-这是 Blender 创意场景工作流的公开沉淀仓库。
+小风场景搭建：独立 Blender 场景制作技能。
 
-核心内容位于 `creative_scene_workflow/`，包含自然语言规格、Blender 5.3.1 运行层、题材构建器、网页出口、质量门禁和测试夹具。
+## 能力
 
-## 当前沉淀
+- Blender 建模、建筑与环境、复杂造型、材质、灯光、动画与渲染
+- 参考图重建、相机匹配、空间布局、运镜预演与交付校验
+- 95 个 Blender 方法模块、9 份共享规范与 166 份子参考文档
+- 16 份参考图重建指南与 18 个 Python/Blender 校验工具
 
-- P0 几何、表面材质、参考分析和自然语言入口
-- P1 灯光、复杂造型、自动视觉返工
-- Blender 静帧、视频、GLB 和 Three.js 网页出口
-- 社区方案与网页材质字段门禁
-- 只读 GLB 材质审计和 Blender 源材质审计
+## 技能入口
 
-## 本地配置
+技能位于 `.agents/skills/xiaofeng-scene-studio/`，入口为 `SKILL.md`，技能名 `xiaofeng-scene-studio`，显示名“小风场景搭建”。
 
-公开仓库不包含本机 Blender、FFmpeg、渲染工程和缓存。复制 `creative_scene_workflow/workflow_core/config/env.example.json` 为本地配置，再按机器填写路径。
+在支持 `.agents/skills/` 的客户端中可直接加载；也可以把 `.agents/skills/xiaofeng-scene-studio/` 复制到目标项目的 `.agents/skills/` 下使用。
 
-## 验证
+## 目录
 
-```powershell
-python -m unittest discover -s creative_scene_workflow/tests -p "test_material_export_audit.py" -v
-python creative_scene_workflow/workflow_core/production/material_export_audit.py <scene.glb> --out material_export_audit.json
-```
+- `.agents/skills/xiaofeng-scene-studio/SKILL.md`：技能入口与能力边界
+- `.agents/skills/xiaofeng-scene-studio/agents/openai.yaml`：界面显示信息
+- `.agents/skills/xiaofeng-scene-studio/references/blender-methods/`：Blender 方法索引、共享规范与模块
+- `.agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/`：参考图重建指南、脚本与展示资源
 
-生成的作业目录、渲染图片、`.blend`、`.glb` 和机器路径不会提交到仓库。
+## 环境
+
+- Blender 5.3+
+- Python 3.10+
+- 参考图重建工具依赖：`pip install -r .agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/requirements.txt`
+
+## 校验工具
+
+脚本位于 `.agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/scripts/`：
+
+- 相机与几何：`camera_check.py`、`geometry_check.py`、`contact_check.py`、`pinhole.py`、`overlay_check.py`
+- 材质与资源：`material_check.py`、`asset_check.py`、`render_probe.py`、`scene_inspect.py`
+- 空间与动线：`layout_map.py`、`traversal_check.py`、`visibility_check.py`
+- 运动与交付：`motion_check.py`、`image_compare.py`、`comparison_page.py`、`delivery_check.py`
+- 公共模块：`check_common.py`
+
+## 使用方式
+
+在支持技能的项目中调用 `xiaofeng-scene-studio`，或按 `SKILL.md` 的指引从 `references/` 按需读取方法与脚本。默认使用本机 Blender 5.3.1 无头 CLI；外部服务默认关闭，仅在任务明确需要且依赖、费用和素材范围已确认时使用。
