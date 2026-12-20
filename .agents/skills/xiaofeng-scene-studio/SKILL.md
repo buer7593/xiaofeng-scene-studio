@@ -1,8 +1,8 @@
 ---
 name: xiaofeng-scene-studio
-description: 小风场景搭建能力 Skill。为调用方提供 Blender 建模、建筑与环境、复杂造型、材质、灯光、动画、视觉审查、GLB/网页交付，以及单图重建、相机匹配、空间逻辑和交付核验方法。它不负责任务编排或阶段路由。
+description: 小风场景搭建能力 Skill。以自然语言创作意图为入口，按需提供 Blender 建模、建筑与环境、复杂造型、材质、灯光、动画、视觉审查、GLB/网页交付，以及单图重建、相机匹配、空间逻辑和交付核验方法。它使用能力图协作，不强迫固定制作顺序。
 metadata:
-  version: "1.2.0"
+  version: "1.4.0"
   role: xiaofeng-scene-studio
 ---
 
@@ -16,6 +16,19 @@ metadata:
 - 做白模、空间布局、相机匹配、复杂造型、材质、灯光、动画、VFX、视觉迭代和交付校验
 - 把 Blender 工程输出为 PNG、MP4、GLB、Three.js 网页或 Unity、Godot、Unreal 版本
 - 校验已有工程的比例、遮挡、支承、几何、材质、相机、渲染、动画和交付问题
+
+## 自然语言能力编排
+
+自然语言是本 Skill 的主要控制面。调用方先识别用户的创作意图、质量目标、交付媒介和限制，再从本 Skill 选择所需能力。能力可以并行试作、跳过、回退或重复，S01-S11 只作为能力域和质量契约索引，不是每个任务必须依次完成的清单。
+
+- 普通创意场景默认使用 `standard` 质量画像。
+- “先探索、快速试拍、先看构图”触发 `explore` 画像，优先白模、灯光试拍和视觉审查。
+- “参考图、原画复刻、严格还原”触发 `reference_match` 画像，加入参考分析、相机匹配和叠图复核。
+- “电影级、大片、影视级”触发 `cinematic` 画像，加入镜头、灯光、景深和实际帧审阅。
+- “3A 游戏级、主机级、次世代”触发 `aaa_game` 画像，加入 PBR、近景结构、实时预算、资产优化和目标宿主回读。现有能力不足的部分必须列为待实现或未验证，不能只凭画像名称宣称达到 3A 标准。
+- “网页、浏览器、可交互”触发 `web_interactive` 画像，加入 GLB、Three.js、交互和浏览器验证。
+
+固定的内容只有规格合法性、隔离目录、Blender 版本、日志、资源边界、产物哈希和必要回读。创作顺序和能力组合由自然语言与能力图决定。完整的路由契约见 [references/capability-routing.md](references/capability-routing.md)，十一能力域的职责、依赖和验收见 [references/capability-domains.md](references/capability-domains.md)。
 
 ## 执行后端
 
@@ -54,6 +67,8 @@ metadata:
 - 写实、风格化、低模、动漫、漫画、手绘、像素、定格、黑色电影和恐怖等风格
 - 游戏类型、世界观、历史时期和主机视觉年代
 
+写实电影环境的可迁移标准见 [references/cinematic-scene-standards.md](references/cinematic-scene-standards.md)。它只在用户要求电影级、真实尺度、多机位或建筑环境时读取，不会覆盖自然语言中的题材和风格选择。
+
 ### 参考图重建与校验方法
 
 阶段指南位于 `references/scene-reconstruction/references/`：
@@ -70,6 +85,12 @@ metadata:
 - `delivery.md` 交付复核
 - `camera-tools.md`、`contact-tools.md`、`delivery-tools.md`、`geometry-tools.md`、`level-tools.md`、`lookdev-tools.md` 为对应工具说明
 
+按需补充的专门方法位于 `references/scene-reconstruction/local/`：
+
+- `geometry-nodes.md` 和 `geometry-nodes-delivery.md` 用于用户明确需要 Geometry Nodes、沿线排布、散布或节点交付时
+- `rain-water.md` 和 `rain-water-adapters.md` 用于用户明确需要降雨、滴水、水路、贴地水汽或涟漪时
+- `scene-reconstruction/assets/geometry-nodes.blend` 是 Blender 5.3.1 可追加的节点样例，不是默认场景模板
+
 校验脚本位于 `references/scene-reconstruction/scripts/`：
 
 - `pinhole.py`、`overlay_check.py`、`image_compare.py`
@@ -85,14 +106,14 @@ metadata:
 
 ## 方法选择与裁决
 
-1. 优先级固定为用户当前要求，其次是本 Skill 的能力边界与质量要求，再其次是各目录中的局部建议。任务阶段和执行顺序由调用方负责。
+1. 优先级固定为用户当前要求，其次是本 Skill 的能力边界与质量要求，再其次是各目录中的局部建议。调用方根据自然语言能力图决定任务阶段和执行顺序。
 2. Blender 方法负责结构、造型、材质、灯光、动画和导出。参考图方法负责参考图拆解、相机匹配、空间校验、视觉比较和交付校验。
 3. 同一对象或同一能力结果只保留一个实现。Blender 方法负责实现时，参考图方法只做参考约束或校验；发现问题时由调用方决定返修入口。
 4. 参考匹配要求与 Blender 造型建议冲突时，先保留用户锁定的机位、主体和风格，再记录未见面、尺度或材质推断，不用拉伸参考图或占位模型掩盖冲突。
 5. 媒介出口由工作流决定。静帧或视频不强制 GLB，网页才执行烘焙、导出和浏览器回读。GLB 无法承载的体积、Geometry Nodes 和面光效果必须单独记录并在目标端重建。
 6. 默认执行后端是 Blender 5.3.1 无头 CLI。BlenderMCP、Meshy 和其他外部服务默认关闭，只有任务明确需要且依赖、费用和素材范围已确认时才可使用。
 7. 无法裁决的差异写入任务的 `limitations` 或校验记录，不能把两个相反结果合并成“已通过”。
-8. 本 Skill 不定义阶段编号、负责人、状态机或路由 JSON；若调用方需要这些控制项，应由调用方自己的编排层负责。
+8. 本 Skill 不把阶段编号、负责人、状态机或路由 JSON 当作固定创作步骤。调用方可以读取 `workflow_core` 生成的能力图和 S01-S11 质量契约，但只执行本次自然语言需求命中的能力。
 
 ### 重叠处理
 
@@ -117,4 +138,4 @@ metadata:
 
 ## 与工作流层的边界
 
-调用方应将全部方法统一定位到本 Skill 的 `references/`。调用方可以把本 Skill 作为能力库调用并自行决定阶段、顺序、状态和验证编排，这些控制逻辑不属于本 Skill。执行入口为 `xiaofeng-scene-studio`。
+调用方应将全部方法统一定位到本 Skill 的 `references/`。本 Skill 提供能力、质量画像、十一能力域和能力图语义，工作流运行时负责把自然语言编译成能力图并调用 Blender、网页和审计后端。能力图不替代宿主执行器，宿主仍必须保留隔离、日志、回读和证据等级。`creative-scene`、`blender-cinematic-scene`、`blender-scene`、`blender-skills` 和 `image-to-3d-scene` 不再作为并行调用入口，相关可复用内容已迁入或归档。执行入口为 `xiaofeng-scene-studio`。
