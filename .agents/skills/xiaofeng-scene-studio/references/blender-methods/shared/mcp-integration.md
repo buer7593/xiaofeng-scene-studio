@@ -6,13 +6,9 @@ When Blender MCP is available, **execute operations through MCP** instead of des
 
 **Tool catalog:** See `mcp-tools.md` for BlenderMCP capabilities and bpy fallbacks.
 
-## Priority Order
+## Use when MCP is available
 
-1. Check MCP tool descriptors before any Blender operation
-2. Read tool schemas for required parameters
-3. Execute via MCP tools
-4. Validate results via MCP scene queries
-5. Only fall back to UI instructions if MCP lacks the capability
+Before using MCP, check its current descriptors and read the schemas for the operations you need. Use MCP when it is connected and materially useful for the requested result. Validate the changed scene through queries or screenshots. If MCP lacks the needed capability, use the approved CLI or project path and record the fallback.
 
 ## MCP-First Operations
 
@@ -27,17 +23,9 @@ When Blender MCP is available, **execute operations through MCP** instead of des
 | Export | Use MCP export tools |
 | Validation | Query scene stats via MCP |
 
-## Execution Protocol
+## Execution guidance
 
-```
-1. List available MCP tools for Blender server
-2. Read schema for each tool before calling
-3. If reference image attached → reference-analysis-template.md BEFORE step 4
-4. Plan operation sequence (non-destructive first)
-5. Execute step-by-step with validation between steps
-6. get_viewport_screenshot after camera, materials, lighting phases
-7. Report object names, counts, and metrics after each phase
-```
+Use a non-destructive approach when it protects the user's work. Read a reference analysis before editing when the task depends on a reference image. Query the scene and capture a screenshot whenever the current change needs visual or structural evidence. The model chooses the order and granularity of operations from the task rather than following a universal sequence.
 
 ## Reference Image MCP Loop
 
@@ -75,11 +63,11 @@ Naming prefixes: see `naming-conventions.md`
 - Create duplicates before destructive operations
 - Keep backup collections hidden, not deleted
 - Apply modifiers only at export phase unless required for downstream work
-- Document modifier stack in planning output
+- Document the modifier stack when it affects reproducibility or delivery
 
 ## Validation Queries
 
-After major phases, query via MCP:
+After meaningful changes, query through MCP when the result needs these checks:
 
 - Object count and names
 - Polygon/triangle counts per object

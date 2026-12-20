@@ -129,7 +129,7 @@ Collision Planning (if game asset)
 - Separate `COL_` collection; never export render mesh as collision
 
 ### Export
-- Apply export-pipeline skill for target format
+- Use the export method appropriate for the requested target format
 - Verify scale, axis, pivot, normals, animation
 
 ### Validation
@@ -138,14 +138,13 @@ Collision Planning (if game asset)
 - Capture viewport renders from multiple angles
 - Confirm game-ready status before delivery
 
-## Pipeline by Asset Type
+## Selection hints by requested result
 
-| Asset Type | Critical Phases | Typical Skills |
-|------------|-----------------|----------------|
-| Hard surface prop | Scale → Silhouette → Bevel → UV → PBR | hard-surface, materials, export-pipeline |
-| Environment modular | Modular planning → Instances → Texel density | environment-artist, geometry-nodes, uv-workflow |
-| Character | Anatomy → Topology → Retopo → Rig | character-artist, retopology, rigging |
-| Creature | Anatomy → Sculpt → Retopo → Rig | creature-artist, sculpting, retopology |
-| Procedural kit | Node design → Variation → Optimization | geometry-nodes, procedural-modeling |
-| Cinematic set | Composition → Lighting → Rendering | lighting, rendering, realistic-style |
-| **Reference image match** | Analysis → Camera → Tiers → Materials → Lighting → Compare | reference-image-match, blender-director, rendering |
+| Requested result | Useful focus |
+|------------------|--------------|
+| Hard surface prop | Scale, silhouette, bevel, surface response and the requested export |
+| Environment or modular kit | Spatial layout, instances, texel density and the requested export |
+| Character or creature | Anatomy, topology, surface detail, deformation and animation needs |
+| Procedural kit | Node intent, variation, parameters and optimization |
+| Cinematic set | Composition, lighting, rendering and real-frame review |
+| Reference image match | Visible facts, camera, proportions, materials, lighting and comparison |

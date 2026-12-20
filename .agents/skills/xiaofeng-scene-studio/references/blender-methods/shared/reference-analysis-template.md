@@ -64,26 +64,16 @@ Copy and fill this **before any Blender MCP operations** when a reference image 
 |------|-----------|---------|----------|
 | | | | P0/P1/P2 |
 
-### 9. Active Skills
-1. blender-director
-2. [discipline skill]
-3. [style skill]
-4. materials → lighting → rendering
+### 9. Chosen methods and tools
+- [写出本次实际采用的方法和工具，不填写未使用的类别]
 
-### 10. MCP Phase Plan
-1. Check scene + baseline screenshot
-2. Camera match
-3. Geometry tier 1→2→3
-4. Materials from palette
-5. Lighting + world
-6. Grading + render test
-7. Screenshot compare → fix gaps (×3 max)
-8. Save + validation
+### 10. Evidence and limits
+- [记录已经看到的画面、实际执行的检查、仍然未知的内容和交付限制]
 ```
 
 ## Usage Rules
 
-- **Do not skip** — even if the user says "just fix it quickly"
+- Use this template when a written analysis helps the current task. Do not create it only for formality.
 - **Palette hex values** are required — do not use generic grey without sampling reference
 - **Gap table** is required when editing an existing file
 - Keep analysis concise; execution matters more than long prose

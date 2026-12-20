@@ -1,44 +1,24 @@
-# Reference Image Match Workflow
+# Reference Image Match Notes
 
-**Mandatory when the user attaches a photo, concept art, or render and asks to match, recreate, or build "like this."**
+Use these notes when the user attaches a photo, concept art, or render and asks to match, recreate, or build "like this." The notes support the model's judgment and do not impose a universal sequence.
 
 Goal: produce a Blender result that is **visually similar** to the reference — silhouette, proportions, materials, lighting, camera, and mood. "Exact" pixel match is not realistic; **iterative visual convergence** is.
 
 ## Golden Rules
 
-1. **Analyze the reference BEFORE any Blender operations** — output a Reference Analysis (see template below).
-2. **Never skip the screenshot comparison loop** — render/viewport capture after every major phase.
-3. **Execute via Blender MCP** — do not narrate UI steps when MCP is connected.
+1. **Understand the reference before changing the scene** — record the visible facts that affect the requested result.
+2. **Use real image comparison when visual similarity matters** — choose the capture frequency and number of iterations from the task.
+3. **Execute through the best available permitted tool** — use Blender MCP when it is connected and materially useful, otherwise use the approved CLI or project path.
 4. **Upgrade in place** when a `.blend` already exists — do not rebuild from scratch unless asked.
 5. **Separate emissive lights from hull materials** — never keyframe shared structural materials (causes blown-out white hull).
 6. **Match camera early** — wrong framing makes every other pass look wrong.
 7. **Depth before micro-detail** — panel breaks, recesses, ribs, and silhouette tiers before tiny greebles.
 
-## Workflow Overview
+## A useful way to reason about a reference
 
-```
-REFERENCE ANALYSIS (written brief)
-        ↓
-CAMERA + FRAMING MATCH
-        ↓
-SILHOUETTE + PROPORTION BLOCKOUT
-        ↓
-PRIMARY SHAPES + SECONDARY PANEL BREAKS
-        ↓
-TERTIARY GREEBLES + FEATURES
-        ↓
-MATERIALS + COLOR PALETTE
-        ↓
-LIGHTING + ENVIRONMENT
-        ↓
-RENDER SETTINGS + COLOR GRADING
-        ↓
-SCREENSHOT COMPARE → FIX GAP LIST → REPEAT (max 3 passes)
-        ↓
-VALIDATION (visual-match-checklist.md)
-```
+Reference analysis, camera, silhouette, spatial structure, materials, lighting, rendering and comparison are one connected judgment. The model may start with the part that most reduces uncertainty, omit irrelevant work, and return to an earlier decision after seeing a real frame. A common useful order is to understand the image, establish a plausible camera and scale, secure the major forms, establish surface and light response, then compare real output. This order is a recommendation and can be changed.
 
-## Phase 0 — Reference Analysis (Required)
+## Reference analysis
 
 Before MCP execution, document:
 
@@ -54,9 +34,9 @@ Before MCP execution, document:
 | **Unique features** | Decals, windows, antennas, planet/env, volumetrics |
 | **Mood** | Industrial, horror, cinematic, retro, clean sci-fi |
 
-Output format: use `reference-analysis-template.md`.
+Use `reference-analysis-template.md` only when a written record improves the task.
 
-## Phase 1 — Camera Match
+## Camera and scale
 
 Match the reference framing before detailing geometry.
 
@@ -73,7 +53,7 @@ CAM_[Asset]_Hero  +  EMPTY_CamTarget_[Subject]
 
 **MCP validation:** `get_viewport_screenshot` at Numpad 0 camera view. Compare subject size and angle to reference.
 
-## Phase 2 — Geometry Match (Least → Most Detail)
+## Geometry and spatial reading
 
 Build in three tiers so the asset stops looking "boxy" early:
 
@@ -94,7 +74,7 @@ Build in three tiers so the asset stops looking "boxy" early:
 
 **Anti-pattern:** 200 identical tiny cubes at origin. **Pattern:** Named, positioned, parented parts on hull surfaces.
 
-## Phase 3 — Materials Match
+## Materials and surface response
 
 Extract palette from reference analysis. Limit unique materials (8–12 hero assets).
 
@@ -111,7 +91,7 @@ See `realistic-style/references/pbr-values.md` and `materials/references/surface
 
 **Never:** animate `Emission Strength` on `MAT_Hull_*` or other multi-user structural materials.
 
-## Phase 4 — Lighting Match
+## Lighting and atmosphere
 
 | Reference lighting | Setup |
 |-------------------|--------|
@@ -121,9 +101,9 @@ See `realistic-style/references/pbr-values.md` and `materials/references/surface
 | Fill in shadows | Low `LGT_Fill_*` or slight world ambient — avoid pure black crush |
 | Planet / nebula | World shader or `SM_Env_*` placeholder sphere |
 
-Activate **lighting** skill. Match key direction first; tune energy second.
+Use the lighting method that fits the requested mood. Match key direction before fine-tuning energy when that distinction matters.
 
-## Phase 5 — Rendering + Grading Match
+## Rendering and grading
 
 | Task | Preview (playback) | Final quality |
 |------|-------------------|---------------|
@@ -136,18 +116,18 @@ Activate **lighting** skill. Match key direction first; tune energy second.
 
 **Playback blur fix:** EEVEE + `taa_samples` 1–8 + motion blur off + no Cycles viewport during animation scrub.
 
-Activate **rendering** skill for pass output and final stills.
+Use the rendering method that fits the requested output and preserve the actual render evidence.
 
-## Phase 6 — Screenshot Comparison Loop
+## Image comparison and revision
 
-After each phase, capture and compare:
+After any meaningful change, capture and compare when the task benefits from it:
 
 ```
 1. get_viewport_screenshot (or render still at hero camera)
 2. List GAPS vs reference (max 5 prioritized items)
 3. Fix gaps via MCP
 4. Re-screenshot
-5. Repeat until PASS or 3 iterations
+5. Repeat until the remaining gaps are understood or the user-defined review limit is reached
 ```
 
 ### Gap categories (prioritize top-down)
@@ -160,24 +140,13 @@ After each phase, capture and compare:
 6. Missing hero features (decals, windows, env)
 7. Micro-detail density mismatch
 
-## Skill Routing (Reference Tasks)
-
-```
-blender-director
-  → reference-image-match (this doc)
-  → [discipline: hard-surface | environment-artist | character-artist]
-  → [style: realistic-style | horror-style | stylized-style | lowpoly-style]
-  → materials → lighting → rendering
-  → visual-match-checklist → validation-checklist
-```
-
 ## MCP Execution Checklist
 
 - [ ] `get_scene_info` or check script — bounds, collections, materials
 - [ ] `get_viewport_screenshot` — baseline before changes
 - [ ] Reference analysis written
 - [ ] Camera + target empty positioned
-- [ ] Geometry tiers 1→2→3
+- [ ] Geometry is detailed only as far as the current shot requires
 - [ ] Materials from extracted palette
 - [ ] Lights + world
 - [ ] Grading (AgX exposure/look)
@@ -213,4 +182,4 @@ Include in completion message:
 - Before/after screenshot description
 - Remaining gaps (if any) with honest assessment
 - File path saved
-- Active skills used
+- Methods and tools actually used

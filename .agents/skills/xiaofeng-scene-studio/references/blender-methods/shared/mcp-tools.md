@@ -16,16 +16,9 @@ Reference for agents when Blender MCP is connected.
 | Assets | Poly Haven HDRIs/textures/models (if enabled) |
 | Generation | Hyper3D / Hunyuan3D (if API keys configured) |
 
-## Agent Protocol
+## Use guidance
 
-```
-1. Verify MCP connection (scene query)
-2. Create collection hierarchy (COL_ prefix)
-3. Execute operations incrementally
-4. Query state after each phase
-5. Screenshot viewport for validation
-6. Run validation checklist before export
-```
+Verify the connection with a scene query before editing. Organize the scene when the project benefits from that structure. Execute operations in a granularity that preserves recovery, query state after meaningful changes, capture a viewport image when visual evidence matters, and run the checks relevant to the requested export.
 
 ## Scene Inspection (Run First)
 
@@ -118,7 +111,7 @@ bpy.ops.export_scene.fbx(
 )
 ```
 
-Adjust axis settings per target engine — see `export-pipeline` skill.
+Adjust axis settings for the requested target and verify the imported result.
 
 ## Error Recovery
 
