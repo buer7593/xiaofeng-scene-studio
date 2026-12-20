@@ -35,7 +35,7 @@
 
 ## 按矩形比较两张图
 
-在技能目录运行 `python -B scripts/image_compare.py before.png after.png regions.json`，将三个示例文件名换成项目内的实际路径。依赖 Pillow，输入同尺寸、完全不透明的 8 位 RGB 或 RGBA 静帧 PNG。`regions.json` 示例中的位置和阈值需按当前场景替换。阈值采用 0–255 显示亮度单位。
+在小风的 `references/scene-reconstruction/` 目录运行 `python -B scripts/image_compare.py before.png after.png regions.json`，将三个示例文件名换成项目内的实际路径。依赖 Pillow，输入同尺寸、完全不透明的 8 位 RGB 或 RGBA 静帧 PNG。`regions.json` 示例中的位置和阈值需按当前场景替换。阈值采用 0–255 显示亮度单位。局部改色先查共享材质的影响范围。另取同一色彩变换下的 RGB 样点复核色偏，等亮色差可能被亮度检查漏过。
 
 ```json
 {

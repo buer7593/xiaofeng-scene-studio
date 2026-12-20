@@ -21,7 +21,7 @@
 }
 ```
 
-沿用[工程读取与分组](level-tools.md)的 PowerShell 变量和环境隔离约定，在技能目录启动独立进程。指定已保存的工程、已有临时目录和全新输出文件。
+沿用[工程读取与分组](level-tools.md)的 PowerShell 变量和环境隔离约定，在小风的 `references/scene-reconstruction/` 目录启动独立进程。指定已保存的工程、已有临时目录和全新输出文件。
 
 ```powershell
 & $blender @base scripts/contact_check.py -- "$out/contact.json" "$out/result.json"

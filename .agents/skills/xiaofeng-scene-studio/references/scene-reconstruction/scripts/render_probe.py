@@ -34,6 +34,17 @@ def validate(cfg):
         pairs.add((camera, frame))
 
 
+def camera_signature(bpy, camera):
+    graph = bpy.context.evaluated_depsgraph_get()
+    evaluated = camera.evaluated_get(graph)
+    render = bpy.context.scene.render
+    projection = evaluated.calc_matrix_camera(
+        graph, x=render.resolution_x, y=render.resolution_y,
+        scale_x=render.pixel_aspect_x, scale_y=render.pixel_aspect_y)
+    return dict(matrix=[list(row) for row in evaluated.matrix_world],
+                type=evaluated.data.type, projection=[list(row) for row in projection])
+
+
 def probe(bpy, cfg, folder):
     validate(cfg)
     scene = bpy.context.scene
@@ -87,11 +98,7 @@ def probe(bpy, cfg, folder):
         if (scene.camera != camera or scene.frame_current != shot["frame"] or render.engine != engine
                 or render.resolution_percentage != cfg["percent"]):
             raise ValueError("unexpected frame, camera or engine override")
-        evaluated = camera.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        signature = dict(matrix=[list(r) for r in evaluated.matrix_world], type=evaluated.data.type,
-                         projection=[list(r) for r in evaluated.calc_matrix_camera(
-                             bpy.context.evaluated_depsgraph_get(), x=render.resolution_x, y=render.resolution_y,
-                             scale_x=render.pixel_aspect_x, scale_y=render.pixel_aspect_y)])
+        signature = camera_signature(bpy, camera)
         pair = {}
         try:
             for kind, ev in (("before", base), ("after", base + cfg["ev_delta"])):

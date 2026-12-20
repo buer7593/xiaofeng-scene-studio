@@ -29,6 +29,7 @@ class Resources(HTMLParser):
         self.script_refs = set()
         self.viewer = False
         self.legacy_title = False
+        self.legacy_cards = False
         self.ids = set()
         self.payloads = []
         self.script_type = None
@@ -66,11 +67,22 @@ class Resources(HTMLParser):
     def handle_data(self, text):
         if self.lasttag == "title" and text.strip() == "同机位试拍对照":
             self.legacy_title = True
+        elif self.lasttag == "title" and text.strip() == "Blender A/B 试拍对照":
+            self.legacy_cards = True
         elif self.lasttag == "style":
             self.css(text)
         elif self.script_type == "book":
             self.payloads.append(text)
         elif self.script_type in ("", "module", "text/javascript", "application/javascript"):
+            # The 1.6 page stored plain JSON in a JavaScript assignment. Never evaluate it.
+            if self.legacy_cards and "shots" in self.ids:
+                match = re.match(r"\s*const book\s*=\s*", text)
+                if match:
+                    start = match.end()
+                    _, end = json.JSONDecoder().raw_decode(text, start)
+                    self.payloads.append(text[start:end])
+                    self.initialized = "book.shots" in text[end:]
+                    return
             # Ordinary galleries store paths in inline JavaScript arrays. Do not
             # re-scan HTML attributes, captions or embedded book metadata as paths.
             # The first argument here is a namespace identifier, not a fetch.
@@ -84,10 +96,13 @@ class Resources(HTMLParser):
 
     def book(self):
         # Older exports have no marker. A matching title alone is not a book.
-        if not self.viewer and not (self.legacy_title and ("choices" in self.ids or self.payloads)):
+        cards = self.legacy_cards and "shots" in self.ids
+        if not (self.viewer or cards or (self.legacy_title and ("choices" in self.ids or self.payloads))):
             return None
         controls = {"stage", "choices", "ratio", "left", "right", "metrics", "title", "meta",
                     "error", "aLabel", "bLabel", "a", "b", "reset", "crop", "mark"}
+        if cards:
+            controls = {"shots", "title", "meta"}
         if (not self.closed or not self.initialized or len(self.payloads) != 1
                 or not controls <= self.ids):
             raise ValueError("incomplete comparison viewer")
@@ -223,8 +238,12 @@ def check(root, config, ffmpeg=None):
             path = local_file(root, rel)
             suffix = path.suffix.lower()
             row["sha256"] = digest(path)
+            if spec.get("kind") == "comparison" and suffix not in (".html", ".htm"):
+                raise ValueError("comparison requires an HTML file")
             if suffix in (".html", ".htm"):
                 row.update(offline(path, root))
+                if spec.get("kind") == "comparison" and not row["embedded"]:
+                    raise ValueError("expected comparison with embedded PNG pairs")
                 if row["errors"]:
                     issues.append([rel, "offline_references", len(row["errors"])])
             elif suffix in (".png", ".jpg", ".jpeg", ".webp"):

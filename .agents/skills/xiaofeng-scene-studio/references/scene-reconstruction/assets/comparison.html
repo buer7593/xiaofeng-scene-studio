@@ -1,54 +1,99 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Blender A/B 试拍对照</title>
-  <style>
-    :root { color-scheme: dark; font: 14px/1.45 system-ui, sans-serif; }
-    body { margin: 0; background: #11151a; color: #e9eef4; }
-    header { padding: 18px 22px; border-bottom: 1px solid #2c3540; }
-    h1 { margin: 0 0 4px; font-size: 20px; }
-    .meta { color: #9eabb8; }
-    main { display: grid; gap: 18px; padding: 18px; }
-    .shot { border: 1px solid #2c3540; border-radius: 10px; overflow: hidden; background: #171c22; }
-    .shot h2 { margin: 0; padding: 10px 14px; font-size: 15px; }
-    .images { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 8px; }
-    figure { margin: 0; background: #0d1014; border-radius: 6px; overflow: hidden; }
-    figure img { display: block; width: 100%; height: auto; }
-    figcaption { padding: 6px 8px; color: #aab6c2; }
-    .regions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 12px; }
-    .region { padding: 4px 8px; border-radius: 999px; background: #29323c; }
-    .pass { background: #145b3a; }
-    .fail { background: #74313a; }
-  </style>
-</head>
-<body>
-  <header><h1 id="title">Blender A/B 试拍对照</h1><div id="meta" class="meta"></div></header>
-  <main id="shots"></main>
-  <script>
-    const book = __COMPARISON__;
-    document.title = book.title || document.title;
-    document.querySelector('#title').textContent = book.title || 'Blender A/B 试拍对照';
-    document.querySelector('#meta').textContent = book.engine || '';
-    const root = document.querySelector('#shots');
-    for (const shot of (book.shots || [])) {
-      const card = document.createElement('section');
-      card.className = 'shot';
-      card.innerHTML = `<h2>${shot.camera} · 帧 ${shot.frame}</h2>` +
-        `<div class="images"><figure><img src="${shot.before.src}" alt="基准"><figcaption>${shot.before.label}</figcaption></figure>` +
-        `<figure><img src="${shot.after.src}" alt="候选"><figcaption>${shot.after.label}</figcaption></figure></div>`;
-      const regions = document.createElement('div');
-      regions.className = 'regions';
-      for (const [name, result] of Object.entries(shot.regions || {})) {
-        const item = document.createElement('span');
-        item.className = `region ${result.pass ? 'pass' : 'fail'}`;
-        item.textContent = `${name}: ${result.pass ? '通过' : '需复核'}`;
-        regions.appendChild(item);
-      }
-      card.appendChild(regions);
-      root.appendChild(card);
-    }
-  </script>
-</body>
+<html lang="zh-CN" data-viewer="xiaofeng-scene-studio"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>同机位试拍对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121617;color:#f0eee6;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94%,1200px);margin:4vh auto}header,nav,footer,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(18px,3vw,28px);margin:0}small,#meta,footer{color:#a9b5b4;font-size:13px}
+nav{margin:20px 0 12px}button{color:inherit;background:#242c2e;border:1px solid #425153;padding:7px 14px;border-radius:5px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#d5b884;color:#161819}
+#stage{position:relative;overflow:hidden;touch-action:none;cursor:ew-resize;background:#090e0f;isolation:isolate}
+img,#crop{width:100%;height:100%;position:absolute;inset:0;user-select:none;pointer-events:none}
+img{transform-origin:var(--focus,50% 50%);transform:scale(var(--zoom,1))}
+#crop{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#mark{position:absolute;top:0;height:100%;left:var(--split);border-left:2px solid white;filter:drop-shadow(0 0 3px black)}
+.tag{position:absolute;top:10px;padding:4px 10px;background:#071112cf;border-radius:4px;font-size:13px}
+#aLabel{left:10px}#bLabel{right:10px}.tag{max-width:45%;overflow-wrap:anywhere;pointer-events:none}
+.bar{margin:14px 0}input{flex:1;min-width:90px;accent-color:#d5b884}
+#metrics{display:flex;gap:8px;flex-wrap:wrap}#metrics button{font-size:13px;text-align:left}
+footer{border-top:1px solid #394348;padding-top:14px;margin-top:20px;justify-content:space-between}
+#metrics{font-variant-numeric:tabular-nums;white-space:pre-line;color:#ded7c8}#error{color:#ffd19c}
+</style>
+<main>
+<header><div><small>场景复核　/　同机位试拍</small><h1 id="title"></h1></div><div id="meta"></div></header>
+<nav id="choices" aria-label="选择机位"></nav>
+<div id="stage">
+<img id="right" alt="候选"><div id="crop"><img id="left" alt="基准"></div><div id="mark"></div>
+<span class="tag" id="aLabel"></span><span class="tag" id="bLabel"></span>
+</div>
+<div class="bar"><button id="a">全看基准</button><input aria-label="左右分隔" type="range" id="ratio" value="50" min="0" max="100"><button id="b">全看候选</button><button id="reset">复位</button></div>
+<p id="error" role="alert" hidden>图片读取失败，请核对原始清单。</p>
+<div id="metrics"></div>
+<footer><span>拖动分隔线 · 双击放大或还原 · 点区域名称定位 · B 切换整图</span><span>诊断试拍，显示亮度取值 0–255。</span></footer>
+<noscript>请允许本地 JavaScript 以查看同机位对照。</noscript>
+</main>
+<script type="application/json" id="data">__COMPARISON__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), book=JSON.parse($('data').textContent);
+const stage=$('stage'), ratio=$('ratio');
+$('title').textContent=book.title;
+function split(n){
+  ratio.value=String(Math.min(100,Math.max(0,n)));
+  stage.style.setProperty('--split',ratio.value+'%');
+  $('aLabel').hidden=Number(ratio.value)<20;
+  $('bLabel').hidden=Number(ratio.value)>80;
+}
+function reset(){stage.style.setProperty('--zoom','1');split(50)}
+function select(i){
+  const row=book.shots[i];
+  reset();
+  $('error').hidden=true;
+  stage.style.aspectRatio=row.size.join(' / ');
+  $('meta').textContent=[row.camera,'帧 '+row.frame,row.size.join(' × '),book.engine].join('　·　');
+  for(const [side,key] of [['left','before'],['right','after']]){
+    $(side).onerror=()=>{$('error').hidden=false};
+    $(side).src=row[key].src;
+  }
+  $('aLabel').textContent='A　'+row.before.label;
+  $('bLabel').textContent='B　'+row.after.label;
+  $('metrics').replaceChildren();
+  const goals={protect:'保护',brighten:'提亮',darken:'压暗',observe:'观察'};
+  for(const [name,r] of Object.entries(row.regions)){
+    const el=document.createElement('button');
+    el.textContent=name+' · '+goals[r.goal]+'　均值 '+r.before.mean.toFixed(1)+' → '+r.after.mean.toFixed(1)+'　平均绝对差 '+r.mae.toFixed(2)+
+      (r.pass===null?'':r.pass?'　满足目标':'　需复核');
+    el.onclick=()=>{
+      const [x,y,u,v]=r.box_px;
+      const fx=(x+u)/2/row.size[0],fy=(y+v)/2/row.size[1];
+      const origin=n=>Math.min(1,Math.max(0,(2.5*n-0.5)/1.5));
+      stage.style.setProperty('--focus',[fx,fy].map(n=>origin(n)*100+'%').join(' '));
+      stage.style.setProperty('--zoom','2.5');
+      split(100*(2.5*fx-1.5*origin(fx)));
+    };
+    $('metrics').append(el);
+  }
+  Array.from($('choices').children).forEach((el,k)=>el.setAttribute('aria-pressed',k===i));
+}
+book.shots.forEach((row,i)=>{
+  const el=document.createElement('button');
+  el.textContent=row.camera+' · '+row.frame;
+  el.onclick=()=>select(i);
+  $('choices').append(el);
+});
+function drag(e){const r=stage.getBoundingClientRect();split((e.clientX-r.left)/r.width*100)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+stage.ondblclick=e=>{
+  const r=stage.getBoundingClientRect();
+  stage.style.setProperty('--focus',[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(n=>n*100+'%').join(' '));
+  stage.style.setProperty('--zoom',stage.style.getPropertyValue('--zoom')==='1'?'2.5':'1');
+};
+ratio.oninput=()=>split(ratio.value);
+$('a').onclick=()=>split(100);$('b').onclick=()=>split(0);$('reset').onclick=reset;
+document.onkeydown=e=>{if(e.key.toLowerCase()==='b'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)split(Number(ratio.value)>50?0:100)};
+select(0);
+</script>
 </html>

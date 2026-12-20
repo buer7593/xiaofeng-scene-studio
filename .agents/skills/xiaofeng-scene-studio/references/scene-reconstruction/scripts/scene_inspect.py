@@ -91,7 +91,7 @@ def draft_check_configs(report):
     drafts = {
         "assets.json": {"require_packed": True},
         "material.json": {"objects": ["*"] if valid_meshes else [], "frame": frame},
-        "geometry.json": {"objects": ["*"] if valid_meshes else [], "frame": frame, "tolerance": 1e-4},
+        "geometry.json": {"groups": {"meshes": ["*"] if valid_meshes else []}, "frame": frame},
     }
     if cameras:
         drafts["probe.json"] = {

@@ -1,4 +1,4 @@
 interface:
   display_name: "小风场景搭建"
-  short_description: "给大模型使用的一体化 Blender 场景创作标准"
+  short_description: "Blender 原创场景、参考图重建、空间精修与写实交付验收"
   default_prompt: "请用 $xiaofeng-scene-studio（小风场景搭建）完成我的 Blender 创意场景并实际验证。"

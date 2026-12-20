@@ -36,7 +36,7 @@
 
 ## 交互式 MCP 与无头脚本分工
 
-若当前环境同时接入了 Blender MCP（实时 GUI）与命令行无头 Blender（`--background --factory-startup`），建议按阶段明确边界：
+若当前环境同时接入了 Blender MCP（实时 GUI）与命令行无头 Blender（`--background --factory-startup --disable-autoexec`），建议按阶段明确边界：
 
 - **交互试探阶段（可选用 MCP）**：快速摆位白模、调整主机位视角、检查场景层级与视口截图，缩短单图构图和局部审美试错周期。
 - **固化与验收阶段（必须用无头脚本）**：正式结构改动、批量布光/材质更新、另存递增版本，以及所有几何/接地/相机/材质/交付校验均通过可复现 Python 脚本在干净后台进程执行；`python -B scripts/scene_inspect.py --draft <清单.json> <草稿目录>` 可在离线状态下快速生成基础校验配置模板。

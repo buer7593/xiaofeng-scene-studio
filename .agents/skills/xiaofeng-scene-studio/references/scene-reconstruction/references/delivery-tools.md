@@ -1,6 +1,6 @@
 # 离线对照与交付检测
 
-在技能目录用带 Pillow 的 Python 执行，`$out` 指向项目允许的临时目录，`$package` 指向待验收的完整目录。所有输出都用新文件名。输入清单为 UTF-8 JSON，资源路径用正斜杠，不得越出清单指定的根目录。
+在小风的 `references/scene-reconstruction/` 目录用带 Pillow 的 Python 执行，`$out` 指向项目允许的临时目录，`$package` 指向待验收的完整目录。所有输出都用新文件名。输入清单为 UTF-8 JSON，资源路径用正斜杠，不得越出清单指定的根目录。
 
 ## 先对齐机位
 
@@ -35,7 +35,7 @@ python -B scripts/comparison_page.py "$out/probe/shots.json" "$out/revision.html
 {
   "files": [
     {"file": "scene_v03.blend", "version": "v03"},
-    {"file": "review.html"},
+    {"file": "review.html", "kind": "comparison"},
     {"file": "renders/main.png", "size": [1920, 1080]},
     {"file": "renders/preview.mp4", "version": "v02", "kind": "previs", "frames": 60, "audio_streams": 0}
   ]
@@ -50,7 +50,7 @@ python -B scripts/delivery_check.py $package "$out/files.json" "$out/delivery.js
 
 HTML 检查直接资源属性、内联 CSS 及内联脚本中常见的路径字面量。只在脚本中出现且无法直接解析的路径会同时列入 `errors` 和 `script_candidates`，按同一条疑点计。先查脚本是否会补上目录，再核对拼接后的实际文件。工具不执行脚本，也不追踪外部样式表、历史页或 Markdown 中的下级链接。
 
-对本工具生成的页面另查必要控件、数据块、来源标识和初始化脚本，解码每对 PNG，核对摘要与尺寸，并按页面记录的区域、目标和容差重新计算亮度及判定。区域选择和来源摘要仍要对照独立记录。`embedded` 只统计这种对照页的内嵌 PNG，普通画册显示 0 时仍可能带有内嵌缩略图。另验缩略图、实际交互和说明文档中的链接。工程内容由 [Blender 资源复核](lookdev-tools.md)负责。
+对照页在清单中指定 `kind` 为 `comparison`，无法识别或零图时报告问题。每个机位帧应有两张内嵌 PNG。兼容旧版卡片页的数据校验，旧版查看器的操作以实际控件为准。对新生成的页面另查必要控件、数据块、来源标识和初始化脚本，解码每对 PNG，核对摘要与尺寸，并按页面记录的区域、目标和容差重新计算亮度及判定。区域选择和来源摘要仍要对照独立记录。`embedded` 只统计这种对照页的内嵌 PNG，普通画册显示 0 时仍可能带有内嵌缩略图。另验缩略图、实际交互和说明文档中的链接。工程内容由 [Blender 资源复核](lookdev-tools.md)负责。
 
 从实际要移交的目录副本运行检测。把画册看图所需的图片、页面中的导航入口和历史页面的下级依赖分开列明。补齐跳转目标后，若承诺能浏览历史内容，应将历史页也写入清单逐页复测。若只需单页独立审阅，可另交内嵌图片的对照页。核对视频时区分容器标称时长、编码填充与解码后有效节目段，不能仅凭轨道时长差判定音画漂移。
 
