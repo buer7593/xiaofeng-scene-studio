@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blender A/B 试拍对照</title>
+  <style>
+    :root { color-scheme: dark; font: 14px/1.45 system-ui, sans-serif; }
+    body { margin: 0; background: #11151a; color: #e9eef4; }
+    header { padding: 18px 22px; border-bottom: 1px solid #2c3540; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    .meta { color: #9eabb8; }
+    main { display: grid; gap: 18px; padding: 18px; }
+    .shot { border: 1px solid #2c3540; border-radius: 10px; overflow: hidden; background: #171c22; }
+    .shot h2 { margin: 0; padding: 10px 14px; font-size: 15px; }
+    .images { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 8px; }
+    figure { margin: 0; background: #0d1014; border-radius: 6px; overflow: hidden; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 6px 8px; color: #aab6c2; }
+    .regions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 12px; }
+    .region { padding: 4px 8px; border-radius: 999px; background: #29323c; }
+    .pass { background: #145b3a; }
+    .fail { background: #74313a; }
+  </style>
+</head>
+<body>
+  <header><h1 id="title">Blender A/B 试拍对照</h1><div id="meta" class="meta"></div></header>
+  <main id="shots"></main>
+  <script>
+    const book = __COMPARISON__;
+    document.title = book.title || document.title;
+    document.querySelector('#title').textContent = book.title || 'Blender A/B 试拍对照';
+    document.querySelector('#meta').textContent = book.engine || '';
+    const root = document.querySelector('#shots');
+    for (const shot of (book.shots || [])) {
+      const card = document.createElement('section');
+      card.className = 'shot';
+      card.innerHTML = `<h2>${shot.camera} · 帧 ${shot.frame}</h2>` +
+        `<div class="images"><figure><img src="${shot.before.src}" alt="基准"><figcaption>${shot.before.label}</figcaption></figure>` +
+        `<figure><img src="${shot.after.src}" alt="候选"><figcaption>${shot.after.label}</figcaption></figure></div>`;
+      const regions = document.createElement('div');
+      regions.className = 'regions';
+      for (const [name, result] of Object.entries(shot.regions || {})) {
+        const item = document.createElement('span');
+        item.className = `region ${result.pass ? 'pass' : 'fail'}`;
+        item.textContent = `${name}: ${result.pass ? '通过' : '需复核'}`;
+        regions.appendChild(item);
+      }
+      card.appendChild(regions);
+      root.appendChild(card);
+    }
+  </script>
+</body>
+</html>

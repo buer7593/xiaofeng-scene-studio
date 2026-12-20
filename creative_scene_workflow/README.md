@@ -9,3 +9,5 @@
 ## 验证
 
 在仓库根执行 `python -m unittest discover -s creative_scene_workflow/tests`。保留素材来源与许可文件。示例仅说明检查方法，不能替代目标宿主回读。
+
+场景制作方法见同一版本的 `.agents/skills/blender-scene/SKILL.md`。

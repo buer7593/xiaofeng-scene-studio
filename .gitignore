@@ -19,7 +19,14 @@ creative_scene_workflow/workflow_core/config/env.json
 creative_scene_workflow/**/env.local.json
 
 # Workspace files
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/blender-scene/
+!.agents/skills/blender-scene/**
+.agents/skills/blender-scene/**/__pycache__/
+.agents/skills/blender-scene/**/*.pyc
+.agents/skills/blender-scene/**/*.blend
 .codex/
 .playwright-cli/
 # Workspace-only orchestration state
