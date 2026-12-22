@@ -2,34 +2,43 @@
 name: xiaofeng-scene-studio
 description: 小风场景搭建。给大模型使用的一体化 Blender 场景创作标准，用于原创环境、单图或多图写实重建、关卡动线与穿帮审查、圈注精修、造型、材质、灯光、运镜动画、同机位比较和离线交付验证。用户用自然语言描述目标，模型自主选择方法和工具。
 metadata:
-  version: "1.7.0"
+  version: "1.9.0"
   role: xiaofeng-scene-studio
 ---
 
 # 小风场景搭建
 
-这是一个给大模型直接使用的一体化创作标准。它把场景理解、参考图重建、Blender 制作、视觉判断和多媒介交付放在同一个 Skill 中。用户只需描述想得到的作品、修改结果或审查目标，模型负责作出创作判断，选择适合的知识、工具和验证方式。
+用户用自然语言描述目标。由大模型自主分析、决定创作起点和方法，随观察到的结果换路。这里的经验可组合、跳过或回用，无需先写分析报告、盘点全部资产、打分或提交多套方案。
 
-## 使用方式
+## 自主取舍
 
-自然语言是唯一入口。先理解主体、空间、风格、质量目标、参考约束、动作、交互、输出和资源限制，再决定当前最有价值的工作。可以从镜头、白模、关键道具、材质试作、灯光试拍或其他能尽快验证方向的地方开始。可以并行试作、跳过无关内容、重复验证，也可以根据真实画面回到更早的判断。不存在要求用户填写编号、选择子技能或生成管理状态的前置步骤。
+从希望观众记住的画面、玩家能做的事或用户点名的问题切入。原创可以让一束光、一处留白或一个异形构件带出整个空间。还原要守住指定画面，局改尽量沿用已有成果。只问想法就给想法，不把制作和验收展开成待办。
+
+优先处理一旦判断错误就会牵动大范围返工的假设。若两种做法会导致不同结果，选能区分它们的最小观察或试样。已有证据足够就直接选，方向清楚即停。例如何处该分件、哪里值得增加几何，取决于[实际用途和可见收益](references/scene-reconstruction/references/geometry.md)。镜头或玩法变化时，重判[受影响的空间](references/scene-reconstruction/references/level-design.md)，保留仍成立的部分。
 
 处理信息时区分用户明确说出的事实、模型的合理假设和仍然未知的部分。缺失内容只有在会改变结果时才提问。参考图只证明能看见的内容，背面、内部、真实尺寸和画外空间不能伪装成已知。用户锁定的题材、镜头、构图和审美优先于一般建议。
 
-用户只问方法时，解释选择依据和验证方式，不创建工程或启动宿主。用户要求制作、修改或实际审查时，才创建独立结果目录、调用 Blender 或其他已经可用的执行工具。执行工具只是完成模型已经作出的选择，不能替模型决定创作方向，也不能强制加入当前需求没有要求的内容。
+咨询或只读方案不创建工程、不启动宿主。制作、修改或实际审查只在用户授权范围内执行。工具提供证据，不能替模型决定作品应有的样子。
+
+## 按需与道具协作
+
+场景里能直接完成的物件可就地制作。独立资产有复用、单独交付或深度返修价值时，按[道具协作](references/道具协作.md)取用小风游戏道具制作的方法。构图分组、可编辑部件与交付网格可以不同。只在工作副本对齐候选，复查被影响的空间关系。
+
+用户点名 Tripo 时只通过道具技能使用 Tripo Studio MCP 个人网页积分，禁止 Tripo CLI、开发者 OpenAPI 和自动切换。实际建模前确认范围，外发前确认素材和用途，扣分前确认预计费用与上限。只做验证时不建模、不上传、不扣分。断线只查原任务，场景侧不重复提交。
 
 ## 按任务选择检查深度
 
-- 咨询只解释。局部修改沿用已选版本、机位、帧和画幅，划定修改区与保护区，同机位前后对照，只复查受影响的联系。风格探索先做一个能判方向的小样。
-- 新建大场景、参考图重建或多机位写实交付时，按[写实检查与返修](references/cinematic-scene-standards.md)执行。先锁构图和尺度，有参考才做叠图，再验白模支承、通路、净空和反拍。过关后细化，改动遮挡或机位就复查相关项。
+- 局部修改沿用已选版本、机位、帧和画幅，划定修改区与保护区，同机位前后对照，只复查受影响的联系。
+- 大场景、参考图重建或多机位写实交付按[写实检查与返修](references/cinematic-scene-standards.md)核对构图、尺度及白模的支承、通路、净空与反拍，有参考才做叠图。可穿插材质、灯光和造型试验。白模关键问题未解决时停在静帧，暂缓受影响的正式细化、贴图、成片和视频。
 - 写实终图先低清拍主镜、近景、环境反拍三张，独立盲审只看图。修影响最大的 3–5 项，最多 3 轮，达标即停。正式工程另起进程 `--disable-autoexec` 冷重开，核对锁镜与资源。试作只按实际成果报告。
 
 ## 问题与工具速查
 
-选最相关的一行。命令以 [scene-reconstruction](references/scene-reconstruction/README.md) 所在目录为工作目录，使用绝对输入路径与未占用输出。按目标选择[制作模块](references/blender-methods/module-index.md)，无需加载全库。
+按问题取用，命令以 [scene-reconstruction](references/scene-reconstruction/README.md) 所在目录为工作目录，使用绝对输入路径与未占用输出。按目标选择[制作模块](references/blender-methods/module-index.md)，无需加载全库。
 
 | 当前问题 | 方法与本地工具 | 复核结果 |
 | --- | --- | --- |
+| [拆件、精度与建模方法](references/scene-reconstruction/references/geometry.md) | 结合[道具协作](references/道具协作.md)和现有母件 | 轮廓、视差、投影、开合、复用与返修代价 |
 | [单图透视与尺度](references/scene-reconstruction/references/reconstruction.md) | [pinhole.py](references/scene-reconstruction/scripts/pinhole.py) · [overlay_check.py](references/scene-reconstruction/scripts/overlay_check.py) | 已知平面回投、轮廓叠图和锚点误差 |
 | [接手、选版、回退](references/scene-reconstruction/references/workflow.md) | [scene_inspect.py](references/scene-reconstruction/scripts/scene_inspect.py) | 真实起点、对象清单与配置草稿 |
 | [布局与关卡动线](references/scene-reconstruction/references/level-tools.md) | [layout_map.py](references/scene-reconstruction/scripts/layout_map.py) · [traversal_check.py](references/scene-reconstruction/scripts/traversal_check.py) · [visibility_check.py](references/scene-reconstruction/scripts/visibility_check.py) | 结合[关卡设计](references/scene-reconstruction/references/level-design.md)查去程、岔路和返程 |
@@ -46,7 +55,7 @@ metadata:
 
 在同一个创作判断中同时考虑画面意图、空间关系、真实尺度、相机投影、结构接触、材质响应、光线和输出媒介。没有稳定的构图、体块和支承关系时，不用高频细节掩盖基础问题。需要造型时保持可编辑层级、真实接触、合理厚度、正确法线、可解释的倒角和可复查的变换。重复构件优先使用共享网格或实例，程序化系统保留可调参数和可重开的母版。
 
-参考图任务先拆出轮廓、比例、色板、明暗、遮挡、地平线、主轴、视觉重心和叙事线索。相机和锚点稳定后再细化模型。空间任务检查入口、路线、负空间、可见性、坡地、水面、支承和反拍连续性。材质任务根据目标媒介选择程序材质、贴图材质或烘焙材质，检查 UV、纹素密度、色彩空间、PBR 通道、透明、发光和外部资源许可。灯光任务区分直射、反射、环境、体积和合成效果，先做试拍，再决定正式渲染设置。
+按画面取舍。参考图中最有辨识度的轮廓、明暗、遮挡、负空间或叙事线索可作为构图依据。相机和锚点稳定后再细化模型。空间关注入口、路线、视线、坡地、水面和反拍。材质按目标媒介检查 UV、纹素密度、色彩空间、PBR 通道、透明、发光和外部资源许可。灯光可用试拍区分直射、反射、环境与体积效果。
 
 只有用户确实需要时间变化、运镜、天气、粒子、布料、毛发、物理、Geometry Nodes、雨水、雾或网页交互时，才加入相应制作方法。要说明运动对象、因果关系、起止状态、循环、复位和导出边界。母版中的体积、动态节点、面光和程序效果与 GLB、视频、网页或引擎中的表现可能不同，必须分别说明并在目标媒介实际回读。
 
