@@ -29,3 +29,7 @@ Thumbs.db
 !.agents/skills/xiaofeng-scene-studio/**
 .agents/skills/xiaofeng-scene-studio/**/__pycache__/
 .agents/skills/xiaofeng-scene-studio/**/*.pyc
+
+# Local project files, including SQLite sidecars
+*.xfart
+*.xfart-*
