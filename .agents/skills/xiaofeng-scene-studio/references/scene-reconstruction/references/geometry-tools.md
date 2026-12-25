@@ -4,7 +4,7 @@
 
 ## 配置与运行
 
-在项目临时区保存 UTF-8 配置。下例检查 `Facade` 和所有 `Trim_` 开头的构件，改用工程里的实际物件名。可在顶层加 `blend` 文件名及 `blend_sha256` 小写摘要锁定工程。省略 `frame` 时取当前整数帧。
+在项目外作业区保存本次试算的 UTF-8 配置。下例检查 `Facade` 和所有 `Trim_` 开头的构件，改用工程里的实际物件名。可在顶层加 `blend` 文件名及 `blend_sha256` 小写摘要锁定工程。省略 `frame` 时取当前整数帧。
 
 ```json
 {
@@ -19,7 +19,7 @@
 
 配置中只需提供 `groups.meshes`。其余组可用 `@组名` 引入。按当前视图层中视口可见、物体自身未禁用渲染的直接网格选组，区分大小写，每条模式都要命中。三态共用同一组，报告的 `source.groups.meshes` 可核对实际清单。若视口与渲染的可见范围有差异，另查隐藏物、集合和相机可见性。
 
-在小风的 `references/scene-reconstruction/` 目录中使用 PowerShell。按[运行准备](level-tools.md)准备隔离的临时目录和缓存，设好 Blender 路径 `$blender`、已保存的工程路径 `$blend`、临时目录 `$out`，将配置保存为 `$out/geometry.json`。
+在小风的 `references/scene-reconstruction/` 目录中使用 PowerShell。按[运行准备](level-tools.md)准备项目外的临时目录和缓存，设好 Blender 路径 `$blender`、已保存的工程路径 `$blend`、临时目录 `$out`，将配置保存为 `$out/geometry.json`。
 
 ```powershell
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 $blend --python scripts/geometry_check.py -- "$out/geometry.json" "$out/faces.json"

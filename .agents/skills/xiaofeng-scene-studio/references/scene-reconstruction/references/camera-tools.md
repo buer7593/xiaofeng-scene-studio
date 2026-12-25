@@ -28,7 +28,7 @@
 - **可选露底探针**。`probes` 中的坐标以完整画幅左下为 [0,0]、右上为 [1,1]。仅在应有实体的区域选点，避免跨镜头误测天空。每个时刻都测这些点，不同镜头要求不同时分开配置。
 - **可选焦点**。`targets` 为必须看见的静态世界点。目标内可用 `frames` 指定总帧表中的部分时刻。给出 `group` 时，点应在目标内部或表面，射线可向后延长 `tolerance` 以处理表面坐标舍入，最多到远裁面。省略组名时检查到空点是否畅通，终点向前缩短同一容差。默认容差为零。
 
-在小风的 `references/scene-reconstruction/` 目录运行。将 `$blender`、`$blend`、`$out` 分别设为可执行文件、已保存工程和已有项目临时目录的绝对路径。按项目约定先隔离缓存。输出文件须尚不存在。
+在小风的 `references/scene-reconstruction/` 目录运行。将 `$blender`、`$blend`、`$out` 分别设为可执行文件、已保存工程和已创建的项目外作业目录的绝对路径。缓存按[运行准备](level-tools.md)隔离。输出文件须尚不存在。
 
 ```powershell
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 $blend --python scripts/camera_check.py -- "$out/camera-case.json" "$out/camera.json"

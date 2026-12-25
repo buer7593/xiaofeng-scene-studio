@@ -1,6 +1,6 @@
 # 材质、资源与多机位试拍
 
-先用[工程清单](../scripts/scene_inspect.py)核对对象和相机名。按[运行准备](level-tools.md)将缓存和临时文件放进项目允许的目录，设好 `$blender`、`$blend` 和已创建的临时目录 `$out`。以下命令在小风的 `references/scene-reconstruction/` 目录执行，每次独立打开已保存的 Blender 工程。配置用 UTF-8 JSON，可加 `blend` 文件名及 `blend_sha256` 小写摘要固定来源。
+先用[工程清单](../scripts/scene_inspect.py)核对对象和相机名。按[运行准备](level-tools.md)将缓存和临时文件放在项目外作业区，设好 `$blender`、`$blend` 和已创建的临时目录 `$out`。以下命令在小风的 `references/scene-reconstruction/` 目录执行，每次独立打开已保存的 Blender 工程。配置用 UTF-8 JSON，可加 `blend` 文件名及 `blend_sha256` 小写摘要固定来源。
 
 ```powershell
 $base = @('--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', $blend, '--python')

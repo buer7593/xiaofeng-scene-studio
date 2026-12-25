@@ -4,7 +4,7 @@
 
 ## 先查对象，再选组
 
-在小风的 `references/scene-reconstruction/` 目录用 PowerShell 运行。将 `$blender` 设为 Blender 可执行文件，`$blend` 设为已保存工程的绝对路径，`$out` 设为项目临时区中的新目录。按项目约定将临时文件、Blender 用户目录与缓存隔离到工作区。命令各自启动独立进程，只读工程，输出文件必须尚不存在。
+在小风的 `references/scene-reconstruction/` 目录用 PowerShell 运行。将 `$blender` 设为 Blender 可执行文件，`$blend` 设为已保存工程的绝对路径，`$out` 设为已核实的项目外作业根下尚未占用的绝对路径。按[工具环境与打包](delivery.md#工具环境与打包)隔离本次进程的临时文件、Blender 用户目录和缓存。需交付的测量与报告另存到对应场景版本。命令各自启动独立进程，只读工程，输出文件必须尚不存在。
 
 ```powershell
 New-Item -ItemType Directory -Path $out -ErrorAction Stop | Out-Null
