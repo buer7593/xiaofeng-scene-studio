@@ -2,7 +2,7 @@
 
 小风场景搭建是给大模型直接使用的一体化 Blender 场景创作标准。用户通过自然语言描述作品、修改目标或审查问题，模型自行判断方法、工具、验证和交付方式。
 
-当前技能版本为 `1.18.0`。
+当前技能版本为 `1.18.1`。
 
 支持[自主原画](.agents/skills/xiaofeng-scene-studio/references/场景原画.md)、[多视图和圈注返修](.agents/skills/xiaofeng-scene-studio/references/原画制作.md)与[原画版本与返修记录](.agents/skills/xiaofeng-scene-studio/references/原画记录.md)。在 Codex 里直接给出原图、标注或修改意见即可。已有参考图提示词技能时按需读取，单独安装也能使用。无需固定图数、项目表单或建模。原画工具使用 Python 3.11+ 和 Pillow。工具只负责准备指令与本地文件，由具备图像能力的宿主按用户要求执行生成。
 
@@ -43,3 +43,7 @@
 ## 1.18.0 更新
 
 按需追溯母件修改后影响的相邻模块与机位，查看接缝外露、曲面转折和源四边面。保留按玩家视距与实际画面取舍的空间。见[局部复核](.agents/skills/xiaofeng-scene-studio/references/联动复核.md#局部修改的连带影响)。大模型自主选择检查范围，历史案例只作参考。
+
+## 1.18.1 更新
+
+默认按[产出目录与命名](.agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/references/delivery.md#产出目录与命名)归档。每个场景沿用原主题和编号，版本按实际时间排序。报告、预验收和正式验收随被验版本保存。只创建实体目录和文件，交付前核对命名、快捷方式及资源引用。

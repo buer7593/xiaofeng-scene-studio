@@ -1,14 +1,14 @@
 # 离线对照与交付检测
 
-在小风的 `references/scene-reconstruction/` 目录用带 Pillow 的 Python 执行，`$out` 指向项目允许的临时目录，`$package` 指向待验收的完整目录。所有输出都用新文件名。输入清单为 UTF-8 JSON，资源路径用正斜杠，不得越出清单指定的根目录。
+在小风的 `references/scene-reconstruction/` 目录用带 Pillow 的 Python 执行，`$out` 只存临时输入和计算中间文件，`$package` 指向[本次被验版本的实体产出目录](delivery.md#产出目录与命名)。示例时间、名称和机位按实际生成记录替换，清单同步更新。所有输出都用新文件名。输入清单为 UTF-8 JSON，资源路径用正斜杠，不得越出清单指定的根目录。
 
 ## 先对齐机位
 
 按[试拍指南](lookdev-tools.md)取得一组或两组 `shots.json` 及相邻的 PNG。
 
 ```powershell
-python -B scripts/comparison_page.py "$out/probe/shots.json" "$out/exposure.html"
-python -B scripts/comparison_page.py "$out/probe/shots.json" "$out/revision.html" --candidate "$out/next/shots.json" --regions "$out/regions.json"
+python -B scripts/comparison_page.py "$out/probe/shots.json" "$package/20250102_1050_灯塔广场_曝光对比.html"
+python -B scripts/comparison_page.py "$out/probe/shots.json" "$package/20250102_1100_灯塔广场_机位对比.html" --candidate "$out/next/shots.json" --regions "$out/regions.json"
 ```
 
 [离线页工具](../scripts/comparison_page.py)默认使用一次试拍中的两档曝光。带 `--candidate` 时配对两组各自的 `before`，要求相机名、帧号、机位矩阵、投影与尺寸一致。还会核验 PNG 摘要及实际分辨率。手工检查显示变换、引擎、裁切和被摄物是否适合逐像素比较。不同机位单独评审。
@@ -34,19 +34,19 @@ python -B scripts/comparison_page.py "$out/probe/shots.json" "$out/revision.html
 ```json
 {
   "files": [
-    {"file": "scene_v03.blend", "version": "v03"},
-    {"file": "review.html", "kind": "comparison"},
-    {"file": "renders/main.png", "size": [1920, 1080]},
-    {"file": "renders/preview.mp4", "version": "v02", "kind": "previs", "frames": 60, "audio_streams": 0}
+    {"file": "20250102_1030_灯塔广场_v03_夜景.blend", "version": "v03"},
+    {"file": "20250102_1100_灯塔广场_机位对比.html", "kind": "comparison"},
+    {"file": "预览/20250102_1040_灯塔广场_主镜.png", "size": [1920, 1080]},
+    {"file": "预览/20250102_1045_灯塔广场_预演.mp4", "version": "v02", "kind": "previs", "frames": 60, "audio_streams": 0}
   ]
 }
 ```
 
 ```powershell
-python -B scripts/delivery_check.py $package "$out/files.json" "$out/delivery.json"
+python -B scripts/delivery_check.py $package "$out/files.json" "$package/20250103_0915_灯塔广场_验收.json"
 ```
 
-[交付检测](../scripts/delivery_check.py)检查空文件、缺失、目录边界、摘要、声明图片的解码和尺寸。对声明视频使用 FFmpeg 全片解码首条视频轨和音轨，检查解码帧数与音轨数量。优先用 `--ffmpeg` 指定程序，也可从 PATH 或 imageio-ffmpeg 查找。缺少解码器会记录待查。版本和用途来自清单，不从文件名猜测。声音内容、同步和时间戳仍按[音画流程](motion.md)核实。
+目录和命名按[目录验收](delivery.md#产出目录与命名)单独核对。[交付检测](../scripts/delivery_check.py)检查空文件、缺失、目录边界、摘要、声明图片的解码和尺寸。对声明视频使用 FFmpeg 全片解码首条视频轨和音轨，检查解码帧数与音轨数量。优先用 `--ffmpeg` 指定程序，也可从 PATH 或 imageio-ffmpeg 查找。缺少解码器会记录待查。版本和用途来自清单，不从文件名猜测。声音内容、同步和时间戳仍按[音画流程](motion.md)核实。
 
 HTML 检查直接资源属性、内联 CSS 及内联脚本中常见的路径字面量。只在脚本中出现且无法直接解析的路径会同时列入 `errors` 和 `script_candidates`，按同一条疑点计。先查脚本是否会补上目录，再核对拼接后的实际文件。工具不执行脚本，也不追踪外部样式表、历史页或 Markdown 中的下级链接。
 
