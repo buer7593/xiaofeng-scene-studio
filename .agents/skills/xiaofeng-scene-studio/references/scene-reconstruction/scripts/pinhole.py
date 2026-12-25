@@ -122,6 +122,46 @@ class Camera:
         )
 
 
+def project_landmarks(cameras, landmarks, observed=None):
+    """Reproject named world points. Frustum membership does not imply visibility."""
+    if not cameras or not landmarks:
+        raise ValueError("need cameras and landmarks")
+    if observed is None:
+        observed = {}
+    if not isinstance(observed,dict) or set(observed)-set(cameras):
+        raise ValueError("unknown observed camera")
+    result = {}
+    positions={}
+    for key,point in landmarks.items():
+        positions.setdefault(_xyz(point),[]).append(key)
+    for view, camera in cameras.items():
+        marks = observed.get(view,{})
+        if not isinstance(marks,dict) or set(marks)-set(landmarks):
+            raise ValueError("unknown observed landmark")
+        rows = result[view] = {}
+        forward = camera.basis()[1]
+        for key, point in landmarks.items():
+            offset = tuple(a-b for a,b in zip(_xyz(point),camera.origin))
+            depth = _dot(offset,forward)
+            row = rows[key] = dict(depth=depth,position="behind")
+            same=positions[tuple(point)]
+            if len(same)>1:
+                row["same_position"]=[n for n in same if n!=key]
+            if key in marks:
+                xy = marks[key]
+                if not isinstance(xy,(list,tuple)) or len(xy)!=2 or not all(map(isfinite,xy)):
+                    raise ValueError("expected observed pixel coordinates")
+                row["observed_px"] = xy
+            if depth <= 1e-9:
+                continue
+            x,y = camera.project(point)
+            inside = 0<=x<camera.width and 0<=y<camera.height
+            row.update(projected_px=(x,y),position="in_frame" if inside else "outside")
+            if key in marks:
+                row["error_px"] = hypot(x-xy[0],y-xy[1])
+    return result
+
+
 if __name__ == "__main__":
     for pitch in (-16, 0, 10.2):
         cam = Camera(1916, 959, 1150, pitch, (3, 2, 2.4))

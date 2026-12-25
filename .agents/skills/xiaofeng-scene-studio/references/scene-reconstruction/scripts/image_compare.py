@@ -1,4 +1,4 @@
-"""Compare display luma in aligned, normalized regions of two 8-bit PNGs."""
+"""Compare display luma and RGB protection in aligned, normalized regions of two 8-bit PNGs."""
 import argparse
 from bisect import bisect_left
 from itertools import accumulate
@@ -7,14 +7,14 @@ import math
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageChops
+    from PIL import Image, ImageChops, ImageDraw, ImageStat
 except ImportError:
     raise SystemExit("image_compare requires Pillow in the selected Python environment.")
 
 LUMA = (0.2126, 0.7152, 0.0722, 0.0)
 
 
-def read_luma(path):
+def read_rgb(path):
     with path.open("rb") as stream:
         header = stream.read(26)
         # Pillow can silently reduce 16-bit RGB PNGs to 8 bits on open.
@@ -27,7 +27,24 @@ def read_luma(path):
             if im.mode == "RGBA" or "transparency" in im.info:
                 if im.convert("RGBA").getchannel("A").getextrema() != (255, 255):
                     raise ValueError(f"{path}: composite transparency before comparing")
-            return im.convert("RGB").convert("L", LUMA)
+            return im.convert("RGB")
+
+
+def read_luma(path):
+    return read_rgb(path).convert("L", LUMA)
+
+
+def protection_mask(points, box, size):
+    if not isinstance(points, list) or not 3 <= len(points) <= 8192 or not all(
+            isinstance(pt, list) and len(pt)==2 and all(number(q) and 0<=q<=1 for q in pt) for pt in points):
+        raise ValueError("exclude_polygon needs normalized points")
+    w,h=size
+    polygon=[(round(x*(w-1))-box[0],round(y*(h-1))-box[1]) for x,y in points]
+    mask=Image.new("L",(box[2]-box[0],box[3]-box[1]),255)
+    ImageDraw.Draw(mask).polygon(polygon,fill=0)
+    if not mask.getbbox():
+        raise ValueError("empty protected area")
+    return mask
 
 
 def number(value):
@@ -35,7 +52,7 @@ def number(value):
 
 
 def region_spec(name, spec, size):
-    if not name.strip() or not isinstance(spec, dict) or set(spec) - {"goal", "box", "tolerance"}:
+    if not name.strip() or not isinstance(spec, dict) or set(spec) - {"goal", "box", "tolerance", "exclude_polygon"}:
         raise ValueError(f"invalid region or unknown field: {name!r}")
     box = spec.get("box")
     goal = spec.get("goal")
@@ -50,8 +67,8 @@ def region_spec(name, spec, size):
     return pixels, goal, tol
 
 
-def stats(plane):
-    hist = plane.histogram()
+def stats(plane, mask=None):
+    hist = plane.histogram(mask)
     cdf = list(accumulate(hist))
     count = cdf[-1]
     total = sum(i * n for i, n in enumerate(hist))
@@ -67,20 +84,33 @@ def compare(before, after, regions):
         raise ValueError("image sizes differ; use aligned frames at the same resolution")
     if not isinstance(regions, dict) or not regions:
         raise ValueError("expected a nonempty JSON object of named regions")
+    if before.mode != after.mode or before.mode not in ("RGB","L"):
+        raise ValueError("matching RGB or luma planes required")
     rows = {}
     for name, spec in regions.items():
         box, goal, tol = region_spec(name, spec, before.size)
         a, b = before.crop(box), after.crop(box)
-        old, old_total = stats(a)
-        new, new_total = stats(b)
+        mask = None
+        extra = {}
+        if "exclude_polygon" in spec:
+            mask = protection_mask(spec["exclude_polygon"],box,before.size)
+            extra.update(exclude_polygon=spec["exclude_polygon"],pixels=mask.histogram()[255])
+        if a.mode == "RGB":
+            diff = ImageStat.Stat(ImageChops.difference(a,b),mask)
+            extra.update(rgb_mae=sum(diff.mean)/3,rgb_peak=max(hi for _,hi in diff.extrema))
+            a,b = a.convert("L",LUMA), b.convert("L",LUMA)
+        elif goal=="protect":
+            raise ValueError("protect requires RGB input, use read_rgb")
+        old, old_total = stats(a,mask)
+        new, new_total = stats(b,mask)
         # Subtract integer totals before division to preserve strict threshold equality.
-        delta = (new_total - old_total) / (a.width * a.height)
-        errors, _ = stats(ImageChops.difference(a, b))
+        delta = (new_total - old_total) / extra.get("pixels",a.width * a.height)
+        errors, _ = stats(ImageChops.difference(a, b),mask)
         mae = errors["mean"]
         passed = {"brighten": delta > tol, "darken": -delta > tol,
-                  "protect": mae <= tol, "observe": None}[goal]
+                  "protect": extra.get("rgb_peak",0) <= tol, "observe": None}[goal]
         rows[name] = {"box_px": box, "goal": goal, "tolerance": tol, "before": old,
-                      "after": new, "delta": delta, "mae": mae, "pass": passed}
+                      "after": new, "delta": delta, "mae": mae, "pass": passed, **extra}
     return {"size": before.size, "regions": rows,
             "pass": all(r["pass"] is not False for r in rows.values())}
 
@@ -102,7 +132,7 @@ def main():
     args = parser.parse_args()
     try:
         regions = json.loads(args.regions.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
-        report = compare(read_luma(args.before), read_luma(args.after), regions)
+        report = compare(read_rgb(args.before), read_rgb(args.after), regions)
     except (OSError, ValueError, OverflowError, Image.DecompressionBombError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, ensure_ascii=False, indent=2))

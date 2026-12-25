@@ -12,13 +12,15 @@ from level_scene import sample_route
 
 def _parameters(values):
     keys = {"radius", "height", "step", "slope_deg", "spacing"}
-    if not isinstance(values, dict) or set(values) != keys:
+    if not isinstance(values, dict) or set(values)-{"section_reach"} != keys:
         raise ValueError("traversal needs radius, height, step, slope_deg and spacing")
     if any(type(v) not in (int, float) or not math.isfinite(v) for v in values.values()):
         raise ValueError("traversal limits must be finite numbers")
     if not (values["radius"] > 0 and values["spacing"] > 0 and
             0 <= values["step"] < values["height"] and 0 <= values["slope_deg"] <= 90):
         raise ValueError("require radius, spacing > 0, 0 <= step < height and slope_deg in [0, 90]")
+    if values.get("section_reach",values["radius"]) < values["radius"]:
+        raise ValueError("section_reach must cover at least the player radius")
     return values
 
 
@@ -44,6 +46,8 @@ def _check_route(scene, name, samples, z_range, p):
     counts = Counter()
     issues, active = [], {}
     grounded = supported = 0
+    reach = p.get("section_reach",3*radius)
+    narrowest, paired = None, 0
     max_step = max_slope = None
     prev = None
 
@@ -125,11 +129,24 @@ def _check_route(scene, name, samples, z_range, p):
             # Side walls, end caps and thin walls between consecutive stations.
             for h in (height * 0.05, height * 0.5, height - eps):
                 origin = (x, y, center.point[2] + h)
-                for dx, dy in ((fx, fy), (-fx, -fy), (-fy, fx), (fy, -fx)):
-                    hit = scene.cast("obstacles", origin, (dx, dy, 0), radius)
+                sides = {}
+                for lane,dx,dy in (("front",fx,fy),("back",-fx,-fy),("left",-fy,fx),("right",fy,-fx)):
+                    lateral = lane in ("left","right")
+                    hit = scene.cast("obstacles", origin, (dx, dy, 0), reach if lateral else radius)
+                    if lateral and hit:
+                        sides[lane] = dict(object=hit.name, point=list(hit.point), distance=hit.distance)
                     if hit and hit.distance < radius - eps:
                         note("obstacle", hit.point, hit.name, probe="radial",
                              probe_height=h, distance=hit.distance)
+                if len(sides)==2:
+                    paired+=1
+                    dl,dr = (sides[k]["distance"] for k in ("left","right"))
+                    width = dl+dr
+                    if narrowest is None or width<narrowest["width"]:
+                        kind = ("narrow" if width < 2*radius-2*eps else
+                                "off_center" if min(dl,dr) < radius-eps else "fits_section")
+                        narrowest = dict(s=s,center=list(origin),height=h,width=width,
+                                         width_margin=width-2*radius,classification=kind,**sides)
                 if prev:
                     delta = tuple(a - b for a, b in zip(prev.point, center.point))
                     hit = scene.cast("obstacles", origin, delta, math.hypot(*delta))
@@ -140,9 +157,15 @@ def _check_route(scene, name, samples, z_range, p):
         active = current
         counts.update({kind for kind, obj in current})
 
-    status = "unknown" if counts["no_ground"] else "flagged" if issues else "clear"
+    # A gap elsewhere must not suppress a detected obstruction.
+    uncertain={"no_ground","step_uncertain"}
+    hazards={k:v for k,v in counts.items() if v and k not in uncertain}
+    unresolved={k:v for k,v in counts.items() if v and k in uncertain}
+    status="flagged" if hazards else "unknown" if unresolved else "clear"
     return dict(length=samples[-1][-1], linear_epsilon=eps, samples=len(samples), grounded=grounded,
-                supported=supported, status=status, issue_counts=dict(sorted(counts.items())),
+                supported=supported, status=status, narrowest=narrowest,
+                coverage_incomplete=bool(counts["no_ground"]), hazards=hazards, unresolved=unresolved,
+                section_reach=reach,two_sided_samples=paired,issue_counts=dict(sorted(counts.items())),
                 max_step=max_step, max_slope_deg=max_slope), issues
 
 
@@ -161,7 +184,7 @@ def check(scene, config):
                       "Ambiguous step estimates are bisected up to six times. Static ray samples only. "
                       "Step is residual rise after local slope correction. Verify joints and "
                       "low contacts against foot size. Missing support may indicate a gap, "
-                      "wrong selection or Z range. No continuous sweep.")
+                      "wrong selection or Z range. Widths require both side hits at the same height. No continuous sweep.")
 
 
 if __name__ == "__main__":

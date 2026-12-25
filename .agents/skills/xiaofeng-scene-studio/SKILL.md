@@ -1,8 +1,8 @@
 ---
 name: xiaofeng-scene-studio
-description: 小风场景搭建。支持场景原画、空间反拍、光照变体、资产提取、圈注和版本恢复。给大模型使用的一体化 Blender 场景创作标准，用于原创环境、单图或多图写实重建、关卡动线与穿帮审查、圈注精修、造型、材质、灯光、运镜动画、同机位比较和离线交付验证。用户用自然语言描述目标，模型自主选择方法和工具。
+description: 小风场景搭建。支持场景原画、空间反拍、光照变体、资产提取、圈注和版本恢复。给大模型使用的一体化 Blender 场景创作标准，用于原创环境、单图或多图写实重建、角色通行与梯口净宽、模块复用、独立道具面数智能评估、模型换版联动、历史资产案例库、分项反馈与镜头复核、非邻面自交、同组穿插、子帧测距、有效套接长度与传动相位、同向重叠与机位遮挡、局改连带影响、曲面连续性与四边面形状、静态支承、动态净空、通路缺测、关卡动线与穿帮审查、圈注精修、造型、材质、灯光、运镜动画、同机位比较和离线交付验证。用户用自然语言描述目标，模型自主选择方法和工具。
 metadata:
-  version: "1.10.0"
+  version: "1.18.0"
   role: xiaofeng-scene-studio
 ---
 
@@ -10,13 +10,31 @@ metadata:
 
 用户用自然语言描述目标。由大模型自主分析、决定创作起点和方法，随观察到的结果换路。这里的经验可组合、跳过或回用，无需先写分析报告、盘点全部资产、打分或提交多套方案。
 
+## 场景与道具的反馈
+
+由大模型独立判断。先看当前画面和用途，可按需查[历史资产案例库](references/历史资产案例库.md)里的相似场景、反例和最新更正。历史记录只辅助核对，不能替代当前创意或决定构图、建模路径、预算与可玩性。没有案例、未建库、只要创意时直接继续。无需为了比对增加视图或制作环节。
+
+需要追踪时，场景用 related 引用母版案例编号，记录当前版本、实例、镜头和用途。自主制作的局部资产可独立登记。分开看造型认可、可动性、材质、动线与设备表现，不把一次认可推及所有实例。反馈更正后仅重看相关使用处，暂排记录保留技术事实。按[联动复核](references/联动复核.md)区分挂点、单个摆位、灯光、材质与镜头变化。只读、明确不留档时跳过登记，已有原画记录可继续用。
+
+## 按镜头和互动复核
+
+母件换版或单处调形时，可从[局部修改的连带影响](references/联动复核.md#局部修改的连带影响)追到未改的邻件和相关机位。留意同一接口是新露边、镜头遮挡还是有意拼缝。近景弯面可以对照实际转角、四边面形状和画面高光。按玩家视距、模块复用与当前创作意图取舍，不要求全场扫描。
+
+可按镜头与交互选用[联动复核](references/联动复核.md)。检查组内构件和非相邻面是否相穿，按需观察交接时的子帧间隙、承托与遮挡。主体完整入画也可能看不清操作部位。复用或换版根据当前场景的实际证据取舍。场景中有伸缩、折臂或多级联动时，可就地测有效套接长度与传动相位，按需分离整机、支架和各轴的运动。结合玩法与机位判断，允许有意的错位或停转。
+
+遇到拼装缝、护栏分段、支点或异材质交界，可按需用[装配表面与支承](references/联动复核.md)对照实际机位。比如从门内回看檐底露出的基层，或从玩家弯道看被前景遮住的标志。按画面判断问题来自母件、单个摆位、灯光还是有意遮挡，只改有关部分。原网格、辅助碰撞面与游戏实测分别判断，保留自由构图，无需固定顺序。
+
+静帧只看与指定构图相关的空间。运动主体可有意离画，完整展示时才按目标帧段核对画幅。可玩空间有疑点时，根据真实角色规格或标明的假设，分段测试门扇状态、踏板与绕行。已知阻挡和地面缺测可以同时成立。不要将静态采样直接视作引擎验收。见[通行与剖面](references/scene-reconstruction/references/level-tools.md)。
+
+可沿用[项目案例发现](references/历史资产案例库.md)和[联动复核](references/联动复核.md)，区别母版、场内摆位、镜头、预览环境与新增部件。按目标镜头兼顾重复实例、遮挡和简化收益，允许完全不用历史方案。以上是可选方法，不新增固定环节。
+
 ## 原画与参考图协作
 
 场景可以先试构图、氛围、地形或玩家视角。反拍时保持空间方位与锚点关系，允许新的遮挡。按当前难题自由选择，见[场景原画](references/场景原画.md)。不强制出图、先画正面、补齐视图、建库、填写清单或进入三维。只要想法就直接回答。单张原创可直接创作。
 
 需要参考图改绘、换视角、多视图一致性、风格迁移、分件、入景或圈注返修时，主动发现并调用 `xx-reference-image-prompt-director`。找到就读取其 SKILL.md 与相应专项，把约束用于实际提示词，不要求用户点名。缺少时沿用[原画制作](references/原画制作.md)的内置方法。只要提示词就停在文字。要求出图时由本技能按授权使用内置 ImageGen 或指定工具，核看实际图。Tripo 仍按本技能原有确认规则执行。
 
-直接接收用户在 Codex 提供的原图、圈注或文字。多轮候选、局改、跨窗口继续或项目交接可用[原画记录](references/原画记录.md)保存采用版和标注，按关联复查，不改未指定原件。原画变更不会自动更新模型。未实际核看时不宣称图像一致。
+直接接收用户在 Codex 提供的原图、圈注或文字。多轮候选、局改、跨窗口继续或项目交接可用[原画记录](references/原画记录.md)保存采用版和标注，按关联复查，不改未指定原件。整图和局部只说明范围。根据用户意图决定同机位改光、细化、换面或反拍，不能从已有视角推断要换镜头。区分探索、暂选和用户明确确认的部分。原画变更不会自动更新模型。未实际核看时不宣称图像一致。
 
 ## 自主取舍
 
@@ -34,11 +52,15 @@ metadata:
 
 用户点名 Tripo 时只通过道具技能使用 Tripo Studio MCP 个人网页积分，禁止 Tripo CLI、开发者 OpenAPI 和自动切换。实际建模前确认范围，外发前确认素材和用途，扣分前确认预计费用与上限。只做验证时不建模、不上传、不扣分。断线只查原任务，场景侧不重复提交。
 
+独立道具新制、批量规划或几何改档，建模前沿用小风游戏道具制作的「道具面数智能评估」。按件提供视距与同屏数量，结合轮廓、曲面、开口与活动结构估预算。在既有清单注明推荐三角数、估算区间、几何保留项、可转贴图的细节与依据。独立低模缺省上限 1,500 三角面，逐件定额，用户和项目约定优先。不要把单件上限套到整屋或所有构件。纯构思、占位与只做贴图无需重估。
+
+严格还原时看可见轮廓和接口。投影算法一致只说明坐标计算吻合。可玩空间优先看角色占用范围和路口、平台、门槛交接。固定构图可跳过无关通行检查。换版时追溯母版、实例和相关镜头。按需取用[联动复核](references/联动复核.md)和[路线检查](references/scene-reconstruction/references/level-tools.md)。
+
 ## 按任务选择检查深度
 
 - 局部修改沿用已选版本、机位、帧和画幅，划定修改区与保护区，同机位前后对照，只复查受影响的联系。
 - 大场景、参考图重建或多机位写实交付按[写实检查与返修](references/cinematic-scene-standards.md)核对构图、尺度及白模的支承、通路、净空与反拍，有参考才做叠图。可穿插材质、灯光和造型试验。白模关键问题未解决时停在静帧，暂缓受影响的正式细化、贴图、成片和视频。
-- 写实终图先低清拍主镜、近景、环境反拍三张，独立盲审只看图。修影响最大的 3–5 项，最多 3 轮，达标即停。正式工程另起进程 `--disable-autoexec` 冷重开，核对锁镜与资源。试作只按实际成果报告。
+- 写实终图按用途选最能暴露风险的视角。单张画面可只复核主镜，连续空间可加近景、反拍或玩家路径。按效果自主决定试拍、独立审图和返修深度，不定张数、问题数或轮次。正式工程另起进程禁用自动执行后重开，核对锁镜与资源。说明未验范围。
 
 ## 问题与工具速查
 
@@ -53,7 +75,7 @@ metadata:
 | [闪面、悬空](references/scene-reconstruction/references/geometry-tools.md) | [geometry_check.py](references/scene-reconstruction/scripts/geometry_check.py) · [contact_check.py](references/scene-reconstruction/scripts/contact_check.py) | 三态重叠与[连续支承](references/scene-reconstruction/references/contact-tools.md) |
 | [穿帮与运镜](references/scene-reconstruction/references/camera-tools.md) | [camera_check.py](references/scene-reconstruction/scripts/camera_check.py) · [motion_check.py](references/scene-reconstruction/scripts/motion_check.py) | 近裁面净空、遮挡和[采样轨迹](references/scene-reconstruction/references/motion.md) |
 | [材质、资源、试拍](references/scene-reconstruction/references/lookdev-tools.md) | [material_check.py](references/scene-reconstruction/scripts/material_check.py) · [asset_check.py](references/scene-reconstruction/scripts/asset_check.py) · [render_probe.py](references/scene-reconstruction/scripts/render_probe.py) | UV、打包、[光照](references/scene-reconstruction/references/lighting.md)与同机位曝光 |
-| [圈注与局部精修](references/scene-reconstruction/references/art-direction.md) | [image_compare.py](references/scene-reconstruction/scripts/image_compare.py) | 比较指定区域，另看最易露馅的角度 |
+| [圈注与局部精修](references/scene-reconstruction/references/art-direction.md) | [image_compare.py](references/scene-reconstruction/scripts/image_compare.py) | 同机位查 RGB 和蒙版外变化。异机位可用 [投影](references/scene-reconstruction/scripts/pinhole.py) 核对同名锚点 |
 | [锁主镜与独立重开](references/scene-reconstruction/references/delivery.md) | [cold_check.py](references/scene-reconstruction/scripts/cold_check.py) | 保存白模镜头基准，复核工程、默认帧和资源 |
 | [离线页与成片](references/scene-reconstruction/references/delivery-tools.md) | [comparison_page.py](references/scene-reconstruction/scripts/comparison_page.py) · [delivery_check.py](references/scene-reconstruction/scripts/delivery_check.py) | 内嵌图数量、区域复算与视频解码 |
 

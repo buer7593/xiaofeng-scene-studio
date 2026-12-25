@@ -144,7 +144,7 @@ def check_pair(row):
         with Image.open(BytesIO(binary)) as im:
             if im.format != "PNG" or list(im.size) != row["size"]:
                 raise ValueError("embedded PNG dimensions mismatch")
-            planes.append(im.convert("RGB").convert("L", LUMA))
+            planes.append(im.convert("RGB"))
 
     # Reuse the same pixel rounding and strict threshold comparisons as the
     # generator. A valid PNG hash alone says nothing about a displayed verdict.
@@ -155,6 +155,11 @@ def check_pair(row):
             raise ValueError("invalid pixel box")
         specs[name] = dict(box=[v / dim for v, dim in zip(box, planes[0].size * 2)],
                            goal=area["goal"], tolerance=area["tolerance"])
+        if "exclude_polygon" in area:
+            specs[name]["exclude_polygon"]=area["exclude_polygon"]
+    if all("rgb_peak" not in x for x in row["regions"].values()):
+        # Keep older brightness-only observations readable. Never certify RGB protection from luma.
+        planes = [plane.convert("L", LUMA) for plane in planes]
     measured = compare(*planes, specs)
     for name, region in measured["regions"].items():
         region["box_px"] = list(region["box_px"])

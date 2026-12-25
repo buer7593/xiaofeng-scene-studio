@@ -63,7 +63,9 @@ function select(i){
   const goals={protect:'保护',brighten:'提亮',darken:'压暗',observe:'观察'};
   for(const [name,r] of Object.entries(row.regions)){
     const el=document.createElement('button');
-    el.textContent=name+' · '+goals[r.goal]+'　均值 '+r.before.mean.toFixed(1)+' → '+r.after.mean.toFixed(1)+'　平均绝对差 '+r.mae.toFixed(2)+
+    el.textContent=name+' · '+goals[r.goal]+'　均值 '+r.before.mean.toFixed(1)+' → '+r.after.mean.toFixed(1)+'　亮度差 '+r.mae.toFixed(2)+
+      (r.rgb_peak==null?'':'　RGB 均差 '+r.rgb_mae.toFixed(2)+'　峰值 '+r.rgb_peak)+
+      (r.pixels==null?'':'　核对 '+r.pixels+' 像素')+
       (r.pass===null?'':r.pass?'　满足目标':'　需复核');
     el.onclick=()=>{
       const [x,y,u,v]=r.box_px;

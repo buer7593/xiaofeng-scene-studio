@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from check_common import digest, local_file, read
-from image_compare import compare, read_luma
+from image_compare import compare, read_rgb
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "comparison.html"
 
@@ -26,7 +26,7 @@ def frame(root, item, label):
     path = local_file(root, item["file"])
     if digest(path) != item["sha256"]:
         raise ValueError(f"changed image: {path.name}")
-    plane = read_luma(path)
+    plane = read_rgb(path)
     src = "data:image/png;base64," + b64encode(path.read_bytes()).decode("ascii")
     return plane, dict(src=src, sha256=item["sha256"], label=label + f' {item["exposure"]:+.2f} EV')
 
