@@ -30,6 +30,16 @@ Thumbs.db
 .agents/skills/xiaofeng-scene-studio/**/__pycache__/
 .agents/skills/xiaofeng-scene-studio/**/*.pyc
 
+# Local extensions and project data
+**/scripts/*_security.mjs
+**/scripts/*_security.py
+**/LOCAL-*.md
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.env
+.env.*
+
 # Local project files, including SQLite sidecars
 *.xfart
 *.xfart-*
