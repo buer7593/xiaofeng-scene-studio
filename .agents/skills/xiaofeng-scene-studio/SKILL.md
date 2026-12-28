@@ -102,6 +102,7 @@ metadata:
 ## 真实执行边界
 
 - 优先遵循项目后台执行入口。独立使用 Blender 5.3+ 无头 CLI，打开工程前加 `--background --factory-startup --disable-autoexec --python-exit-code 1`。执行前检查版本、输入路径和目标目录。
+- 多个场景共用设备或遇到内存不足时，按[并行试拍与内存不足](references/scene-reconstruction/references/workflow.md#并行试拍与内存不足)安排重任务。可并行准备轻量检查，保留已验证帧。
 - BlenderMCP 只在已经连接、任务需要且权限明确时使用。不要自动安装、注册或运行未锁定的 MCP。
 - Meshy 或其他云端生成默认关闭。外部服务、费用、素材上传和模型权重使用需要单独确认。
 - 输入资产保持只读。输出写入对应场景的实体产出目录，保留可编辑母版、交付副本、脚本、资源清单、失败日志和复核记录。
