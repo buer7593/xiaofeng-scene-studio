@@ -4,6 +4,10 @@
 
 当前技能版本为 `1.18.3`。
 
+单独写方案、复盘、周报或验收答复时，按[报告归属和日期命名](.agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/references/delivery.md#独立文档与项目复盘)先确定落盘位置。
+
+单件报告随被验版本，项目级文档按已有分类存放。文件和批次各自标注日期与时间。
+
 支持[自主原画](.agents/skills/xiaofeng-scene-studio/references/场景原画.md)、[多视图和圈注返修](.agents/skills/xiaofeng-scene-studio/references/原画制作.md)与[原画版本与返修记录](.agents/skills/xiaofeng-scene-studio/references/原画记录.md)。在 Codex 里直接给出原图、标注或修改意见即可。已有参考图提示词技能时按需读取，单独安装也能使用。无需固定图数、项目表单或建模。原画工具使用 Python 3.11+ 和 Pillow。工具只负责准备指令与本地文件，由具备图像能力的宿主按用户要求执行生成。
 
 前期由大模型按画面与用途自主取舍。可从最影响结果的一处切入，必要时用小样比较。用[建模取舍](.agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/references/geometry.md)区分构图、可编辑部件和交付范围，按[观察条件](.agents/skills/xiaofeng-scene-studio/references/scene-reconstruction/references/level-design.md)决定改拍或漫游需要补的内容。无需强制清单、分级或指定制作顺序。
